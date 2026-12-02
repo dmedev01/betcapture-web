@@ -1,0 +1,99 @@
+export type ProductCode =
+  | 'HORSE'
+  | 'LOTO'
+  | 'LUCKY'
+  | 'SPORTCASH'
+  | 'TICKET'
+  | 'CAISSE'
+  | 'TELLER'
+  | 'SETTINGS'
+
+export type OperatorCode = 'MALI' | 'CIV' | 'CMR'
+
+export type OperatorConfig = {
+  code: OperatorCode
+  name: string
+  wordmark: string
+  country: string
+  currency: string
+  brand: string
+  brandForeground: string
+  products: ProductCode[]
+  limits: {
+    minStake: number
+    maxStake: number
+    maxBetsPerTicket: number
+    phoneRequiredAbove: number
+    otpPayoutAbove: number
+    cancelWindowMinutes: number
+  }
+}
+
+export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
+  MALI: {
+    code: 'MALI',
+    name: 'PMU-Mali',
+    wordmark: 'PMU·MALI',
+    country: 'Mali',
+    currency: 'FCFA',
+    brand: '#006b45',
+    brandForeground: '#ffffff',
+    products: ['HORSE', 'LOTO', 'LUCKY', 'TICKET', 'CAISSE', 'TELLER', 'SETTINGS'],
+    limits: {
+      minStake: 200,
+      maxStake: 500000,
+      maxBetsPerTicket: 5,
+      phoneRequiredAbove: 50000,
+      otpPayoutAbove: 100000,
+      cancelWindowMinutes: 5,
+    },
+  },
+  CIV: {
+    code: 'CIV',
+    name: 'LONACI',
+    wordmark: 'LONACI',
+    country: "Côte d'Ivoire",
+    currency: 'FCFA',
+    brand: '#d9600b',
+    brandForeground: '#ffffff',
+    products: ['HORSE', 'LOTO', 'SPORTCASH', 'TICKET', 'CAISSE', 'TELLER', 'SETTINGS'],
+    limits: {
+      minStake: 500,
+      maxStake: 1000000,
+      maxBetsPerTicket: 8,
+      phoneRequiredAbove: 100000,
+      otpPayoutAbove: 200000,
+      cancelWindowMinutes: 3,
+    },
+  },
+  CMR: {
+    code: 'CMR',
+    name: 'PMUC',
+    wordmark: 'PMUC',
+    country: 'Cameroun',
+    currency: 'FCFA',
+    brand: '#0a4ea3',
+    brandForeground: '#ffffff',
+    products: ['HORSE', 'SPORTCASH', 'TICKET', 'CAISSE', 'SETTINGS'],
+    limits: {
+      minStake: 250,
+      maxStake: 750000,
+      maxBetsPerTicket: 6,
+      phoneRequiredAbove: 75000,
+      otpPayoutAbove: 150000,
+      cancelWindowMinutes: 5,
+    },
+  },
+}
+
+/** Mirrors config/productLabels.ts in the web port: LUCKY is renamed per operator, HORSE is always "PMU". */
+export function productLabel(product: ProductCode, operator: OperatorCode): string {
+  if (product === 'HORSE') return 'PMU'
+  if (product === 'LUCKY') return operator === 'MALI' ? 'MILLIONNAIRE' : 'LUCKY'
+  if (product === 'TICKET') return 'Ticket gagnant'
+  if (product === 'CAISSE') return 'Caisse'
+  if (product === 'TELLER') return 'Airtime & dépôts'
+  if (product === 'SETTINGS') return 'Réglages'
+  if (product === 'SPORTCASH') return 'SportCash'
+  return 'Loto'
+}
