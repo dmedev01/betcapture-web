@@ -86,14 +86,14 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
   },
 }
 
-/** Mirrors config/productLabels.ts in the web port: LUCKY is renamed per operator, HORSE is always "PMU". */
+/** Same words as the web port's home menu (config/productLabels.ts + menu.ts). */
 export function productLabel(product: ProductCode, operator: OperatorCode): string {
   if (product === 'HORSE') return 'PMU'
   if (product === 'LUCKY') return operator === 'MALI' ? 'MILLIONNAIRE' : 'LUCKY'
-  if (product === 'TICKET') return 'Ticket gagnant'
-  if (product === 'CAISSE') return 'Caisse'
-  if (product === 'TELLER') return 'Airtime & dépôts'
-  if (product === 'SETTINGS') return 'Réglages'
-  if (product === 'SPORTCASH') return 'SportCash'
-  return 'Loto'
+  if (product === 'TICKET') return 'TICKET GAGNANT'
+  if (product === 'CAISSE') return 'CAISSE'
+  if (product === 'TELLER') return operator === 'MALI' ? 'VOUCHER' : 'OPERATIONS'
+  if (product === 'SETTINGS') return 'PARAMETRES'
+  if (product === 'SPORTCASH') return 'SPORTCASH'
+  return 'LOTO'
 }

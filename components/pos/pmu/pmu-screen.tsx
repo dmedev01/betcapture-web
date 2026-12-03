@@ -129,7 +129,7 @@ export function PmuScreen({
       />
 
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-2">
-        <div className="no-scrollbar flex shrink-0 gap-1.5 overflow-x-auto px-3 pt-2" role="tablist" aria-label="Courses">
+        <div className="flex shrink-0 flex-wrap gap-1.5 px-3 pt-2" role="tablist" aria-label="Courses">
           {RACES.map((r) => (
             <button
               key={r.id}
@@ -164,7 +164,7 @@ export function PmuScreen({
           </span>
         </div>
 
-        <div className="no-scrollbar flex shrink-0 gap-1.5 overflow-x-auto px-3" role="radiogroup" aria-label="Type de pari">
+        <div className="flex shrink-0 flex-wrap gap-1.5 px-3" role="radiogroup" aria-label="Type de pari">
           {race.games.map((code) => (
             <button
               key={code}

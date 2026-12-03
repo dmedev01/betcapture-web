@@ -112,6 +112,11 @@ export function DemoPanel({
         ))}
       </fieldset>
 
+      <p className="rounded-lg bg-card px-3 py-2 text-xs leading-relaxed">
+        <span className="font-semibold">PARAMETRES → Configuration Serveur</span> demande le code technicien{' '}
+        <span className="font-mono font-bold">9007</span>.
+      </p>
+
       <div className="flex flex-col gap-1.5">
         <p className="font-semibold">Tickets de démonstration</p>
         {DEMO_TICKETS.map((t) => (

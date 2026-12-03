@@ -28,16 +28,20 @@ const ICONS: Record<ProductCode, LucideIcon> = {
   SETTINGS: Settings,
 }
 
-const BUILT: ProductCode[] = ['HORSE', 'TICKET', 'CAISSE']
+const BUILT: ProductCode[] = ['HORSE', 'TICKET', 'CAISSE', 'SETTINGS']
 
 export function HomeScreen({
   operator,
+  agentName,
+  agentMatricule,
   availableCredit,
   salesToday,
   ticketCount,
   onOpen,
 }: {
   operator: OperatorConfig
+  agentName: string
+  agentMatricule: string
   availableCredit: number
   salesToday: number
   ticketCount: number
@@ -52,9 +56,9 @@ export function HomeScreen({
       <section aria-label="Agent" className="flex flex-col gap-3 rounded-xl bg-ink p-4 text-ink-foreground">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{AGENT.name}</p>
+            <p className="truncate text-sm font-semibold">{agentName}</p>
             <p className="truncate text-xs text-ink-foreground/70">
-              {AGENT.id} · {AGENT.point}
+              {agentMatricule} · {AGENT.point}
             </p>
           </div>
           <span className="shrink-0 rounded-md bg-primary px-2 py-1 text-xs font-bold text-primary-foreground">
