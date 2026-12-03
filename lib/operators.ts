@@ -14,6 +14,7 @@ export type OperatorConfig = {
   code: OperatorCode
   name: string
   wordmark: string
+  logo: { src: string; width: number; height: number }
   country: string
   currency: string
   brand: string
@@ -34,6 +35,7 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     code: 'MALI',
     name: 'PMU-Mali',
     wordmark: 'PMU·MALI',
+    logo: { src: '/operators/mali.png', width: 322, height: 322 },
     country: 'Mali',
     currency: 'FCFA',
     brand: '#006b45',
@@ -52,6 +54,7 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     code: 'CIV',
     name: 'LONACI',
     wordmark: 'LONACI',
+    logo: { src: '/operators/civ.png', width: 818, height: 202 },
     country: "Côte d'Ivoire",
     currency: 'FCFA',
     brand: '#d9600b',
@@ -70,9 +73,10 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     code: 'CMR',
     name: 'PMUC',
     wordmark: 'PMUC',
+    logo: { src: '/operators/cmr.png', width: 200, height: 98 },
     country: 'Cameroun',
     currency: 'FCFA',
-    brand: '#0a4ea3',
+    brand: '#c8076c',
     brandForeground: '#ffffff',
     products: ['HORSE', 'SPORTCASH', 'TICKET', 'CAISSE', 'SETTINGS'],
     limits: {

@@ -1,5 +1,6 @@
 'use client'
 
+import { OperatorLogo } from './operator-logo'
 import {
   Clover,
   Dices,
@@ -61,9 +62,7 @@ export function HomeScreen({
               {agentMatricule} · {AGENT.point}
             </p>
           </div>
-          <span className="shrink-0 rounded-md bg-primary px-2 py-1 text-xs font-bold text-primary-foreground">
-            {operator.wordmark}
-          </span>
+          <OperatorLogo operator={operator} className="h-11 max-w-36" />
         </div>
         <div className="flex items-end justify-between gap-2">
           <div>

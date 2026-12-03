@@ -4,6 +4,7 @@ import { Hash, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import type { OperatorConfig } from '@/lib/operators'
 import type { AgentProfile } from '@/lib/settings'
+import { OperatorLogo } from '../operator-logo'
 import { PosButton } from '../primitives'
 import { Field, Notice } from './field'
 
@@ -127,7 +128,7 @@ export function LoginScreen({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-4 overflow-y-auto p-4">
         <div className="flex flex-col items-center gap-2 text-center">
-          <span className="rounded-md bg-primary px-3 py-1.5 text-lg font-bold text-primary-foreground">{operator.wordmark}</span>
+          <OperatorLogo operator={operator} className="h-24 max-w-64 p-2" />
           <p className="text-sm text-muted-foreground">Connexion agent</p>
         </div>
         <Field

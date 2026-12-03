@@ -3,6 +3,7 @@ import { formatAmount, formatTicketNumber } from '@/lib/format'
 import type { OperatorConfig } from '@/lib/operators'
 import { FORMULA_LABEL } from '@/lib/pricing'
 import { selectionLabel, type SoldTicket } from '@/lib/terminal-types'
+import { OperatorLogo } from './operator-logo'
 import { Barcode } from './primitives'
 
 export function PrintedTicket({ ticket, operator }: { ticket: SoldTicket; operator: OperatorConfig }) {
@@ -13,7 +14,7 @@ export function PrintedTicket({ ticket, operator }: { ticket: SoldTicket; operat
       className="mx-auto flex w-full max-w-64 flex-col gap-2 bg-paper px-4 py-3 font-mono text-[11px] leading-snug text-ink shadow-md"
     >
       <header className="flex flex-col items-center border-b border-dashed border-ink/40 pb-2">
-        <span className="font-sans text-base font-bold tracking-wide">{operator.wordmark}</span>
+        <OperatorLogo operator={operator} printed className="mb-1 h-10" />
         <span>
           {AGENT.point} · {AGENT.id}
         </span>
