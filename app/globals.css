@@ -97,3 +97,17 @@
 .no-scrollbar {
   scrollbar-width: none;
 }
+
+@keyframes ticket-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes added-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animate-ticket-bump { animation: ticket-bump 420ms ease-out; }
+  .animate-added-in { animation: added-in 180ms ease-out; }
+}

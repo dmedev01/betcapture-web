@@ -1,7 +1,7 @@
 'use client'
 
-import { Clock, Minus, Plus, Receipt, TriangleAlert } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { CircleCheck, Clock, Minus, Plus, Receipt, TriangleAlert } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { GAMES, RACES, type Race } from '@/lib/mock-data'
 import type { OperatorConfig } from '@/lib/operators'
 import { FORMULA_LABEL, analyzeLine, canAddPlaceholder, type Slot } from '@/lib/pricing'
@@ -33,6 +33,11 @@ export function PmuScreen({
   const [toutOrdre, setToutOrdre] = useState(false)
   const [line, setLine] = useState<Slot[]>([])
   const [coef, setCoef] = useState(1)
+  const [lastAdded, setLastAdded] = useState<{ id: string; text: string } | null>(null)
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (hideTimer.current) clearTimeout(hideTimer.current)
+  }, [])
 
   const effectiveRunners = race.runners.filter((r) => !r.scratched).length
   const analysis = useMemo(
@@ -67,8 +72,15 @@ export function PmuScreen({
 
   const add = () => {
     if (!price.ok || !formula || cartFull || overMax) return
+    const id = `${Date.now()}`
+    setLastAdded({
+      id,
+      text: `${game.short} · ${FORMULA_LABEL[formula]} · ${stake.toLocaleString('fr-FR')} ${operator.currency}`,
+    })
+    if (hideTimer.current) clearTimeout(hideTimer.current)
+    hideTimer.current = setTimeout(() => setLastAdded(null), 3500)
     onAdd({
-      id: `${Date.now()}`,
+      id,
       raceId: race.id,
       raceLabel: `${race.id} ${race.name}`,
       gameCode: game.code,
@@ -100,15 +112,30 @@ export function PmuScreen({
         onBack={onBack}
         right={
           <button
+            key={cart.length}
             type="button"
             onClick={onOpenTicket}
-            className="relative flex h-11 shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink px-2 active:bg-secondary"
+            aria-label={`Ticket : ${cart.length} pari${cart.length > 1 ? 's' : ''}, ${cartTotal.toLocaleString('fr-FR')} ${operator.currency}`}
+            className={cn(
+              'relative flex h-11 shrink-0 items-center gap-1.5 rounded-lg border-2 px-2',
+              cart.length > 0
+                ? 'animate-ticket-bump border-primary bg-primary text-primary-foreground active:opacity-90'
+                : 'border-border text-muted-foreground active:bg-secondary',
+            )}
           >
             <Receipt className="size-5" aria-hidden />
             <span className="flex flex-col items-start leading-none">
               <span className="text-[10px] font-semibold uppercase">Ticket {cart.length}/{operator.limits.maxBetsPerTicket}</span>
               <Money value={cartTotal} className="text-sm" />
             </span>
+            {cart.length > 0 && (
+              <span
+                aria-hidden
+                className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full border-2 border-card bg-accent font-mono text-[11px] font-bold text-accent-foreground"
+              >
+                {cart.length}
+              </span>
+            )}
           </button>
         }
       />
@@ -219,6 +246,28 @@ export function PmuScreen({
               </li>
             ))}
           </ul>
+        )}
+      </div>
+
+      <div role="status" aria-live="polite" className="shrink-0">
+        {lastAdded && (
+          <div
+            key={lastAdded.id}
+            className="animate-added-in flex items-center gap-2 border-t border-primary bg-primary px-3 py-2 text-primary-foreground"
+          >
+            <CircleCheck className="size-5 shrink-0" aria-hidden />
+            <span className="flex min-w-0 flex-1 flex-col leading-tight">
+              <span className="text-sm font-bold">Ajouté au ticket</span>
+              <span className="truncate text-xs opacity-90">{lastAdded.text}</span>
+            </span>
+            <button
+              type="button"
+              onClick={onOpenTicket}
+              className="h-9 shrink-0 rounded-md border-2 border-primary-foreground px-3 text-sm font-bold active:opacity-80"
+            >
+              Voir
+            </button>
+          </div>
         )}
       </div>
 
