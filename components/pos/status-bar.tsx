@@ -25,17 +25,17 @@ export function StatusBar({
   }, [])
 
   return (
-    <div className="flex h-7 shrink-0 items-center gap-2 bg-ink px-3 text-[11px] font-medium text-ink-foreground">
-      <span className="font-mono tabular">{time ?? '--:--'}</span>
-      <span className="truncate font-bold tracking-wide">{wordmark}</span>
+    <div className="flex h-7 shrink-0 items-center gap-1.5 overflow-hidden bg-ink px-2.5 text-[11px] font-medium text-ink-foreground">
+      <span className="shrink-0 font-mono tabular">{time ?? '--:--'}</span>
+      <span className="min-w-0 truncate font-bold tracking-wide">{wordmark}</span>
       <button
         type="button"
         onClick={onDemo}
-        className="rounded-sm border border-ink-foreground/40 px-1.5 text-[10px] font-semibold uppercase tracking-wider lg:hidden"
+        className="shrink-0 rounded-sm border border-ink-foreground/40 px-1.5 text-[10px] font-semibold uppercase tracking-wider lg:hidden"
       >
         Démo
       </button>
-      <span className="ml-auto flex items-center gap-2">
+      <span className="ml-auto flex shrink-0 items-center gap-1.5">
         <span className={cn('flex items-center gap-1', !online && 'text-accent')}>
           {online ? <Signal className="size-3.5" aria-hidden /> : <CloudOff className="size-3.5" aria-hidden />}
           {online ? '4G' : 'Hors ligne'}

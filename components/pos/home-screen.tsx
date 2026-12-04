@@ -111,11 +111,17 @@ export function HomeScreen({
                 'flex min-h-20 flex-col items-start justify-between gap-2 rounded-xl border border-border bg-card p-3 text-left active:bg-secondary',
               )}
             >
-              <Icon className="size-6" aria-hidden />
-              <span className="flex w-full items-center justify-between gap-1">
-                <span className="text-sm font-bold leading-tight">{productLabel(p, operator.code)}</span>
-                {!built && <span className="text-[10px] font-medium uppercase text-muted-foreground">Bientôt</span>}
-              </span>
+  <span className="flex w-full items-start justify-between gap-2">
+  <Icon className="size-6 shrink-0" aria-hidden />
+  {!built && (
+  <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-medium uppercase leading-none text-muted-foreground">
+  Bientôt
+  </span>
+  )}
+  </span>
+  <span className="w-full min-w-0 break-words text-sm font-bold leading-tight">
+  {productLabel(p, operator.code)}
+  </span>
             </button>
           )
         })}

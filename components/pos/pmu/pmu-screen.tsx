@@ -102,7 +102,7 @@ export function PmuScreen({
           <button
             type="button"
             onClick={onOpenTicket}
-            className="relative mr-1 flex h-11 items-center gap-2 rounded-lg border-2 border-ink px-2.5 active:bg-secondary"
+            className="relative flex h-11 shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink px-2 active:bg-secondary"
           >
             <Receipt className="size-5" aria-hidden />
             <span className="flex flex-col items-start leading-none">
@@ -223,9 +223,9 @@ export function PmuScreen({
       </div>
 
       <footer className="flex shrink-0 flex-col gap-2 border-t border-border bg-card p-2.5">
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs text-muted-foreground">
-            Mise de base <span className="font-mono font-semibold text-foreground">{game.basePrice}</span> ×
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <span className="whitespace-nowrap text-xs text-muted-foreground">
+            Mise <span className="font-mono font-semibold text-foreground">{game.basePrice}</span> ×
           </span>
           <div className="ml-auto flex items-center gap-1" role="group" aria-label="Multiplicateur">
             {COEFS.map((c) => (
