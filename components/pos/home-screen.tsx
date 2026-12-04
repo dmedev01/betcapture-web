@@ -1,5 +1,6 @@
 'use client'
 
+import { OperatorLogo } from './operator-logo'
 import {
   Clover,
   Dices,
@@ -28,16 +29,20 @@ const ICONS: Record<ProductCode, LucideIcon> = {
   SETTINGS: Settings,
 }
 
-const BUILT: ProductCode[] = ['HORSE', 'TICKET', 'CAISSE']
+const BUILT: ProductCode[] = ['HORSE', 'TICKET', 'CAISSE', 'SETTINGS']
 
 export function HomeScreen({
   operator,
+  agentName,
+  agentMatricule,
   availableCredit,
   salesToday,
   ticketCount,
   onOpen,
 }: {
   operator: OperatorConfig
+  agentName: string
+  agentMatricule: string
   availableCredit: number
   salesToday: number
   ticketCount: number
@@ -52,14 +57,12 @@ export function HomeScreen({
       <section aria-label="Agent" className="flex flex-col gap-3 rounded-xl bg-ink p-4 text-ink-foreground">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{AGENT.name}</p>
+            <p className="truncate text-sm font-semibold">{agentName}</p>
             <p className="truncate text-xs text-ink-foreground/70">
-              {AGENT.id} · {AGENT.point}
+              {agentMatricule} · {AGENT.point}
             </p>
           </div>
-          <span className="shrink-0 rounded-md bg-primary px-2 py-1 text-xs font-bold text-primary-foreground">
-            {operator.wordmark}
-          </span>
+          <OperatorLogo operator={operator} className="h-11 max-w-36" />
         </div>
         <div className="flex items-end justify-between gap-2">
           <div>
@@ -108,11 +111,17 @@ export function HomeScreen({
                 'flex min-h-20 flex-col items-start justify-between gap-2 rounded-xl border border-border bg-card p-3 text-left active:bg-secondary',
               )}
             >
-              <Icon className="size-6" aria-hidden />
-              <span className="flex w-full items-center justify-between gap-1">
-                <span className="text-sm font-bold leading-tight">{productLabel(p, operator.code)}</span>
-                {!built && <span className="text-[10px] font-medium uppercase text-muted-foreground">Bientôt</span>}
-              </span>
+  <span className="flex w-full items-start justify-between gap-2">
+  <Icon className="size-6 shrink-0" aria-hidden />
+  {!built && (
+  <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-medium uppercase leading-none text-muted-foreground">
+  Bientôt
+  </span>
+  )}
+  </span>
+  <span className="w-full min-w-0 break-words text-sm font-bold leading-tight">
+  {productLabel(p, operator.code)}
+  </span>
             </button>
           )
         })}

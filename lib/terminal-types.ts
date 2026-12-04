@@ -1,4 +1,4 @@
-import type { Formula } from './pricing'
+import type { Formula, Slot } from './pricing'
 
 export type BetLine = {
   id: string
@@ -11,6 +11,8 @@ export type BetLine = {
   bases: number[]
   associates: number[]
   champTotal: boolean
+  /** Combination positions as entered; X marks a champ placeholder. */
+  positions: Slot[]
   basePrice: number
   coef: number
   combinations: number
@@ -51,8 +53,8 @@ export const DEVICE_SIZES: Record<DeviceSize, { label: string; width: number; he
   large: { label: '400 × 800', width: 400, height: 800 },
 }
 
-export function selectionLabel(line: Pick<BetLine, 'bases' | 'associates' | 'champTotal'>): string {
-  const assoc = line.champTotal ? 'Tous' : line.associates.join(' – ')
-  if (line.bases.length === 0) return assoc
-  return `${line.bases.join(' – ')} / ${assoc}`
+export function selectionLabel(line: Pick<BetLine, 'formula' | 'positions' | 'associates'>): string {
+  if (line.formula === 'UNITAIRE' || line.formula === 'COMBINEE') return line.associates.join(' – ')
+  const assoc = line.formula === 'CHAMP_TOTAL' ? 'Tous' : line.associates.join(' – ')
+  return `${line.positions.join(' – ')} / ${assoc}`
 }

@@ -11,6 +11,9 @@ import { PayoutScreen } from './payout-screen'
 import { PmuScreen } from './pmu/pmu-screen'
 import { TicketSheet } from './pmu/ticket-sheet'
 import { AppBar } from './primitives'
+import { LoginScreen } from './settings/access-dialogs'
+import { SettingsScreen } from './settings/settings-screen'
+import { INITIAL_AGENT, INITIAL_HELPERS, INITIAL_SERVER, type AgentProfile, type Helper, type ServerConfig } from '@/lib/settings'
 import { StatusBar } from './status-bar'
 import { TransactionDialog } from './transaction-dialog'
 
@@ -34,6 +37,10 @@ export function TerminalApp() {
   const [tickets, setTickets] = useState<SoldTicket[]>([])
   const [printerOk, setPrinterOk] = useState(true)
   const [payoutPrefill, setPayoutPrefill] = useState<string>()
+  const [agent, setAgent] = useState<AgentProfile>(INITIAL_AGENT)
+  const [server, setServer] = useState<ServerConfig>(INITIAL_SERVER)
+  const [helpers, setHelpers] = useState<Helper[]>(INITIAL_HELPERS)
+  const [loggedIn, setLoggedIn] = useState(true)
 
   const online = !pending || !(scenario === 'network-landed' || scenario === 'network-lost')
 
@@ -87,9 +94,42 @@ export function TerminalApp() {
       >
         <StatusBar wordmark={operator.wordmark} online={online} printerOk={printerOk} onDemo={() => setDemoOpen(true)} />
 
-        {screen === 'home' && (
+        {!loggedIn && (
+          <LoginScreen
+            operator={operator}
+            agent={agent}
+            onLogin={() => {
+              setLoggedIn(true)
+              setScreen('home')
+            }}
+          />
+        )}
+        {loggedIn && screen === 'SETTINGS' && (
+          <SettingsScreen
+            operator={operator}
+            agent={agent}
+            server={server}
+            helpers={helpers}
+            tickets={tickets}
+            scenario={scenario}
+            printerOk={printerOk}
+            cartCount={cart.length}
+            onAgentSaved={setAgent}
+            onServerSaved={setServer}
+            onHelpersChange={setHelpers}
+            onPrinterChange={setPrinterOk}
+            onLogout={() => {
+              setCart([])
+              setLoggedIn(false)
+            }}
+            onBack={() => setScreen('home')}
+          />
+        )}
+        {loggedIn && screen === 'home' && (
           <HomeScreen
             operator={operator}
+            agentName={`${agent.firstName} ${agent.lastName}`.trim() || agent.matricule}
+            agentMatricule={agent.matricule}
             availableCredit={credit}
             salesToday={day.sales}
             ticketCount={day.ticketsSold}
@@ -133,9 +173,9 @@ export function TerminalApp() {
             onBack={() => setScreen('home')}
           />
         )}
-        {screen !== 'home' && screen !== 'HORSE' && screen !== 'TICKET' && screen !== 'CAISSE' && (
+        {loggedIn && !(['home', 'HORSE', 'TICKET', 'CAISSE', 'SETTINGS'] as Screen[]).includes(screen) && (
           <div className="flex min-h-0 flex-1 flex-col">
-            <AppBar title={productLabel(screen, operatorCode)} onBack={() => setScreen('home')} />
+            <AppBar title={productLabel(screen as Exclude<Screen, 'home'>, operatorCode)} onBack={() => setScreen('home')} />
             <p className="p-6 text-center text-sm leading-relaxed text-muted-foreground">
               Ce module suit le même système (grille, mise, ticket, validation serveur). Il n’est pas encore inclus dans cette maquette.
             </p>

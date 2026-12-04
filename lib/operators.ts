@@ -14,6 +14,7 @@ export type OperatorConfig = {
   code: OperatorCode
   name: string
   wordmark: string
+  logo: { src: string; width: number; height: number }
   country: string
   currency: string
   brand: string
@@ -34,6 +35,7 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     code: 'MALI',
     name: 'PMU-Mali',
     wordmark: 'PMU·MALI',
+    logo: { src: '/operators/mali.png', width: 322, height: 322 },
     country: 'Mali',
     currency: 'FCFA',
     brand: '#006b45',
@@ -52,6 +54,7 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     code: 'CIV',
     name: 'LONACI',
     wordmark: 'LONACI',
+    logo: { src: '/operators/civ.png', width: 818, height: 202 },
     country: "Côte d'Ivoire",
     currency: 'FCFA',
     brand: '#d9600b',
@@ -70,9 +73,10 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     code: 'CMR',
     name: 'PMUC',
     wordmark: 'PMUC',
+    logo: { src: '/operators/cmr.png', width: 200, height: 98 },
     country: 'Cameroun',
     currency: 'FCFA',
-    brand: '#0a4ea3',
+    brand: '#c8076c',
     brandForeground: '#ffffff',
     products: ['HORSE', 'SPORTCASH', 'TICKET', 'CAISSE', 'SETTINGS'],
     limits: {
@@ -86,14 +90,14 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
   },
 }
 
-/** Mirrors config/productLabels.ts in the web port: LUCKY is renamed per operator, HORSE is always "PMU". */
+/** Same words as the web port's home menu (config/productLabels.ts + menu.ts). */
 export function productLabel(product: ProductCode, operator: OperatorCode): string {
   if (product === 'HORSE') return 'PMU'
   if (product === 'LUCKY') return operator === 'MALI' ? 'MILLIONNAIRE' : 'LUCKY'
-  if (product === 'TICKET') return 'Ticket gagnant'
-  if (product === 'CAISSE') return 'Caisse'
-  if (product === 'TELLER') return 'Airtime & dépôts'
-  if (product === 'SETTINGS') return 'Réglages'
-  if (product === 'SPORTCASH') return 'SportCash'
-  return 'Loto'
+  if (product === 'TICKET') return 'TICKET GAGNANT'
+  if (product === 'CAISSE') return 'CAISSE'
+  if (product === 'TELLER') return operator === 'MALI' ? 'VOUCHER' : 'OPERATIONS'
+  if (product === 'SETTINGS') return 'PARAMETRES'
+  if (product === 'SPORTCASH') return 'SPORTCASH'
+  return 'LOTO'
 }
