@@ -101,7 +101,7 @@ export function productLabel(product: ProductCode, operator: OperatorCode): stri
   if (product === 'LUCKY') return operator === 'MALI' ? 'MILLIONNAIRE' : 'LUCKY'
   if (product === 'TICKET') return 'TICKET GAGNANT'
   if (product === 'CAISSE') return 'CAISSE'
-  if (product === 'TELLER') return operator === 'MALI' ? 'VOUCHER' : 'OPERATIONS'
+  if (product === 'TELLER') return 'OPERATIONS'
   if (product === 'SETTINGS') return 'PARAMETRES'
   if (product === 'SPORTCASH') return 'SPORTCASH'
   return 'LOTO'
