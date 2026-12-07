@@ -42,7 +42,7 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     currency: 'FCFA',
     brand: '#006b45',
     brandForeground: '#ffffff',
-    products: ['HORSE', 'LOTO', 'LUCKY', 'TICKET', 'CAISSE', 'TELLER', 'SETTINGS'],
+    products: ['HORSE', 'LOTO', 'LUCKY', 'CAISSE', 'TELLER', 'SETTINGS'],
     salesPeriod: 'race',
     limits: {
       minStake: 200,
@@ -62,7 +62,7 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     currency: 'FCFA',
     brand: '#d9600b',
     brandForeground: '#ffffff',
-    products: ['HORSE', 'LOTO', 'SPORTCASH', 'TICKET', 'CAISSE', 'TELLER', 'SETTINGS'],
+    products: ['HORSE', 'LOTO', 'SPORTCASH', 'CAISSE', 'TELLER', 'SETTINGS'],
     salesPeriod: 'day',
     limits: {
       minStake: 500,
@@ -82,7 +82,7 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     currency: 'FCFA',
     brand: '#c8076c',
     brandForeground: '#ffffff',
-    products: ['HORSE', 'SPORTCASH', 'TICKET', 'CAISSE', 'SETTINGS'],
+    products: ['HORSE', 'SPORTCASH', 'CAISSE', 'SETTINGS'],
     salesPeriod: 'day',
     limits: {
       minStake: 250,
@@ -101,7 +101,7 @@ export function productLabel(product: ProductCode, operator: OperatorCode): stri
   if (product === 'LUCKY') return operator === 'MALI' ? 'MILLIONNAIRE' : 'LUCKY'
   if (product === 'TICKET') return 'TICKET GAGNANT'
   if (product === 'CAISSE') return 'CAISSE'
-  if (product === 'TELLER') return operator === 'MALI' ? 'VOUCHER' : 'OPERATIONS'
+  if (product === 'TELLER') return 'OPERATIONS'
   if (product === 'SETTINGS') return 'PARAMETRES'
   if (product === 'SPORTCASH') return 'SPORTCASH'
   return 'LOTO'

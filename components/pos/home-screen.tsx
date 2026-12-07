@@ -10,10 +10,9 @@ import {
   Smartphone,
   TicketCheck,
   Volleyball,
-  ChevronRight,
   type LucideIcon,
 } from 'lucide-react'
-import { AGENT, RACES, GAMES, type RaceSales } from '@/lib/mock-data'
+import { AGENT, RACES, type RaceSales } from '@/lib/mock-data'
 import { productLabel, type OperatorConfig, type ProductCode } from '@/lib/operators'
 import { cn } from '@/lib/utils'
 import { Money } from './primitives'
@@ -29,7 +28,7 @@ const ICONS: Record<ProductCode, LucideIcon> = {
   SETTINGS: Settings,
 }
 
-const BUILT: ProductCode[] = ['HORSE', 'TICKET', 'CAISSE', 'SETTINGS']
+const BUILT: ProductCode[] = ['HORSE', 'TICKET', 'CAISSE', 'TELLER', 'SETTINGS']
 
 export function HomeScreen({
   operator,
@@ -50,11 +49,10 @@ export function HomeScreen({
   raceSales: RaceSales
   onOpen: (product: ProductCode) => void
 }) {
-  const quinte = RACES.find((r) => r.games.includes('QUINTE'))
   const currentRace = RACES.find((r) => r.closesInMinutes > 0) ?? RACES[0]
   const byRace = operator.salesPeriod === 'race'
   const sales = byRace ? (raceSales[currentRace.id] ?? { sales: 0, tickets: 0 }) : { sales: salesToday, tickets: ticketCount }
-  const products = operator.products.filter((p) => p !== 'HORSE')
+  const products = operator.products
   const lowCredit = availableCredit < 50000
 
   return (
@@ -87,23 +85,6 @@ export function HomeScreen({
           </div>
         </div>
       </section>
-
-      <button
-        type="button"
-        onClick={() => onOpen('HORSE')}
-        className="flex min-h-20 items-center gap-3 rounded-xl bg-primary p-4 text-left text-primary-foreground active:brightness-90"
-      >
-        <Rabbit className="size-8 shrink-0" aria-hidden />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-xl font-bold leading-tight">PMU</span>
-          {quinte && (
-            <span className="truncate text-sm opacity-90">
-              {GAMES.QUINTE.label} {quinte.id} · {quinte.name} · {quinte.depart}
-            </span>
-          )}
-        </span>
-        <ChevronRight className="size-6 shrink-0" aria-hidden />
-      </button>
 
       <nav aria-label="Produits" className="grid grid-cols-2 gap-2">
         {products.map((p) => {

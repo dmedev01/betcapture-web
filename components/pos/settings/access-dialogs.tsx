@@ -24,15 +24,24 @@ function Scrim({ label, onDismiss, children }: { label: string; onDismiss: () =>
   )
 }
 
-/** The ACESS_LOG_PIN dialog in front of Configuration Serveur. */
+/** Simulation only: the real terminal checks the agent PIN with the server. */
+export const AGENT_PIN = '1357'
+
+/** PIN gate: ACESS_LOG_PIN in front of Configuration Serveur, agent PIN in front of Caisse and Opérations. */
 export function DevicePinDialog({
   expected,
   onSuccess,
   onDismiss,
+  label = 'Code technicien',
+  prompt = 'Réservé au technicien. Entrez le code d’accès.',
+  errorText = 'Code incorrect.',
 }: {
   expected: string
   onSuccess: () => void
   onDismiss: () => void
+  label?: string
+  prompt?: string
+  errorText?: string
 }) {
   const [pin, setPin] = useState('')
   const [wrong, setWrong] = useState(false)
@@ -42,12 +51,12 @@ export function DevicePinDialog({
     setPin('')
   }
   return (
-    <Scrim label="Code technicien" onDismiss={onDismiss}>
+    <Scrim label={label} onDismiss={onDismiss}>
       <div className="flex items-center gap-2">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary">
           <Hash className="size-5" aria-hidden />
         </span>
-        <p className="text-sm font-semibold leading-snug">Réservé au technicien. Entrez le code d’accès.</p>
+        <p className="text-sm font-semibold leading-snug">{prompt}</p>
       </div>
       <input
         type="password"
@@ -62,11 +71,11 @@ export function DevicePinDialog({
           if (e.nativeEvent.isComposing || e.keyCode === 229) return
           if (e.key === 'Enter' && pin) submit()
         }}
-        aria-label="Code technicien"
+        aria-label={label}
         placeholder="Entrez votre pin"
-        className="h-12 rounded-lg border-2 border-border bg-background px-3 font-mono text-xl tracking-[0.5em] outline-none focus:border-ink"
+        className="h-12 rounded-lg border-2 border-border bg-background px-3 font-mono text-xl tracking-[0.5em] outline-none placeholder:font-sans placeholder:text-base placeholder:tracking-normal focus:border-ink"
       />
-      {wrong && <Notice tone="error">Code incorrect.</Notice>}
+      {wrong && <Notice tone="error">{errorText}</Notice>}
       <div className="grid grid-cols-2 gap-2">
         <PosButton variant="outline" size="md" onClick={onDismiss}>
           Annuler
