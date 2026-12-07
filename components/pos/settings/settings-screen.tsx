@@ -4,13 +4,17 @@ import { ChevronRight, FileText, KeyRound, LogOut, Printer, Server, UserCog, Use
 import { useMemo, useState } from 'react'
 import type { OperatorConfig } from '@/lib/operators'
 import {
+  EMPTY_SERVER,
   PAST_LOGS,
   TECHNICIAN_PIN,
+  serverProductLabel,
   settingsMenu,
   type AgentProfile,
   type Helper,
   type LogFile,
   type ServerConfig,
+  type ServerConfigs,
+  type ServerProduct,
   type SettingsId,
 } from '@/lib/settings'
 import { formatTicketNumber, formatTime } from '@/lib/format'
@@ -24,6 +28,7 @@ import { HelpersScreen } from './helpers-screen'
 import { LogScreens } from './log-screens'
 import { PrinterScreen } from './printer-screen'
 import { ServerConfigScreen } from './server-config'
+import { ServerProductsScreen } from './server-products'
 
 const ICONS: Record<SettingsId, LucideIcon> = {
   agent: UserCog,
@@ -40,7 +45,7 @@ type View = 'list' | Exclude<SettingsId, 'logout'>
 export function SettingsScreen({
   operator,
   agent,
-  server,
+  servers,
   helpers,
   tickets,
   scenario,
@@ -55,20 +60,21 @@ export function SettingsScreen({
 }: {
   operator: OperatorConfig
   agent: AgentProfile
-  server: ServerConfig
+  servers: ServerConfigs
   helpers: Helper[]
   tickets: SoldTicket[]
   scenario: Scenario
   printerOk: boolean
   cartCount: number
   onAgentSaved: (agent: AgentProfile) => void
-  onServerSaved: (config: ServerConfig) => void
+  onServerSaved: (product: ServerProduct, config: ServerConfig) => void
   onHelpersChange: (helpers: Helper[]) => void
   onPrinterChange: (ok: boolean) => void
   onLogout: () => void
   onBack: () => void
 }) {
   const [view, setView] = useState<View>('list')
+  const [serverProduct, setServerProduct] = useState<ServerProduct | null>(null)
   const [askPin, setAskPin] = useState(false)
   const [askLogout, setAskLogout] = useState(false)
   const entries = settingsMenu(operator.code)
@@ -92,8 +98,19 @@ export function SettingsScreen({
 
   if (view === 'agent') return <AgentSettings operator={operator} agent={agent} onSaved={onAgentSaved} onBack={toList} />
   if (view === 'changePin') return <ChangePin scenario={scenario} onBack={toList} />
+  if (view === 'serverConfig' && serverProduct)
+    return (
+      <ServerConfigScreen
+        key={serverProduct}
+        productLabel={serverProductLabel(serverProduct, operator.code)}
+        config={servers[serverProduct] ?? EMPTY_SERVER}
+        scenario={scenario}
+        onSaved={(config) => onServerSaved(serverProduct, config)}
+        onBack={() => setServerProduct(null)}
+      />
+    )
   if (view === 'serverConfig')
-    return <ServerConfigScreen config={server} scenario={scenario} onSaved={onServerSaved} onBack={toList} />
+    return <ServerProductsScreen operator={operator.code} servers={servers} onSelect={setServerProduct} onBack={toList} />
   if (view === 'helpers')
     return (
       <HelpersScreen

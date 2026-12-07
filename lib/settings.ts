@@ -44,9 +44,35 @@ export function normaliseMacAddress(raw: string): string {
   return hex.match(/.{1,2}/g)?.join(':') ?? ''
 }
 
-export type ServerConfig = { host: string; port: string; secure: boolean }
+export type ServerConfig = { host: string; port: string; service: string; secure: boolean; socketUrl: string }
 
-export const INITIAL_SERVER: ServerConfig = { host: '196.200.84.17', port: '8080', secure: false }
+/** Products listed under Configuration Serveur, in each operator's declared order (V2 operators.ts). */
+export type ServerProduct = 'HORSE' | 'TELLER' | 'LUCKY' | 'LOTO' | 'VOUCHER'
+
+export const SERVER_PRODUCTS: Record<OperatorCode, ServerProduct[]> = {
+  MALI: ['HORSE', 'TELLER', 'LUCKY', 'VOUCHER'],
+  CIV: ['HORSE'],
+  CMR: ['HORSE', 'LUCKY', 'LOTO', 'VOUCHER'],
+}
+
+/** Row titles: HORSE reads PMU for every operator, LUCKY is renamed per operator, the rest show their code. */
+export function serverProductLabel(product: ServerProduct, operator: OperatorCode): string {
+  if (product === 'HORSE') return 'PMU'
+  if (product === 'LUCKY') return operator === 'MALI' ? 'MILLIONNAIRE' : 'LUCKY'
+  return product
+}
+
+export type ServerConfigs = Partial<Record<ServerProduct, ServerConfig>>
+
+export const EMPTY_SERVER: ServerConfig = { host: '', port: '', service: '', secure: false, socketUrl: '' }
+
+export const INITIAL_SERVERS: ServerConfigs = {
+  HORSE: { host: '196.200.84.17', port: '8080', service: 'betcapture', secure: false, socketUrl: '' },
+}
+
+export function isServerConfigured(config: ServerConfig | undefined): boolean {
+  return Boolean(config?.host.trim() && config.port.trim())
+}
 
 export type Helper = {
   matricule: string

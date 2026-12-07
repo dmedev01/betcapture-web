@@ -13,11 +13,13 @@ const HOSTNAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?
 type Test = 'idle' | 'testing' | 'ok' | 'failed'
 
 export function ServerConfigScreen({
+  productLabel,
   config,
   scenario,
   onSaved,
   onBack,
 }: {
+  productLabel: string
   config: ServerConfig
   scenario: Scenario
   onSaved: (config: ServerConfig) => void
@@ -53,7 +55,12 @@ export function ServerConfigScreen({
   const save = () => {
     const problem = validate()
     if (problem) return setError(problem)
-    const record = { ...form, host: form.host.trim() }
+    const record = {
+      ...form,
+      host: form.host.trim(),
+      service: form.service.trim().replace(/^\/+|\/+$/g, ''),
+      socketUrl: form.socketUrl.trim(),
+    }
     setSaved(true)
     onSaved(record)
   }
@@ -64,11 +71,12 @@ export function ServerConfigScreen({
     setTest('testing')
   }
 
-  const url = `${form.secure ? 'https' : 'http'}://${form.host.trim() || '…'}:${form.port || '…'}`
+  const service = form.service.trim().replace(/^\/+|\/+$/g, '')
+  const url = `${form.secure ? 'https' : 'http'}://${form.host.trim() || '…'}:${form.port || '…'}${service ? `/${service}` : ''}`
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <AppBar title="Configuration Serveur" onBack={onBack} />
+      <AppBar title="Configuration Serveur" subtitle={productLabel} onBack={onBack} />
       <FormBody>
         <Field
           label="Adresse IP"
@@ -87,6 +95,15 @@ export function ServerConfigScreen({
           inputMode="numeric"
           className="font-mono"
         />
+        <Field
+          label="Service"
+          value={form.service}
+          onChange={(e) => update({ service: e.target.value })}
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          className="font-mono"
+        />
         <label className="flex h-12 items-center justify-between rounded-lg border-2 border-border bg-card px-3 text-sm font-semibold">
           HTTPS
           <input
@@ -96,6 +113,16 @@ export function ServerConfigScreen({
             className="size-5 accent-[var(--primary)]"
           />
         </label>
+        <Field
+          label="Socket Url"
+          value={form.socketUrl}
+          onChange={(e) => update({ socketUrl: e.target.value })}
+          inputMode="url"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          className="font-mono"
+        />
         <p className="rounded-lg bg-secondary px-3 py-2 font-mono text-xs break-all">{url}</p>
 
         <PosButton variant="outline" size="md" onClick={runTest} disabled={test === 'testing'}>
