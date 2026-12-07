@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type CSSProperties } from 'react'
-import { AGENT, INITIAL_DAY, type DaySummary } from '@/lib/mock-data'
+import { AGENT, INITIAL_DAY, INITIAL_RACE_SALES, type DaySummary, type RaceSales } from '@/lib/mock-data'
 import { OPERATORS, productLabel, type OperatorCode, type ProductCode } from '@/lib/operators'
 import { DEVICE_SIZES, type BetLine, type DeviceSize, type Scenario, type SoldTicket } from '@/lib/terminal-types'
 import { CaisseScreen } from './caisse-screen'
@@ -34,6 +34,7 @@ export function TerminalApp() {
   const [pending, setPending] = useState<{ lines: BetLine[]; phone?: string } | null>(null)
   const [credit, setCredit] = useState(INITIAL_CREDIT)
   const [day, setDay] = useState<DaySummary>(INITIAL_DAY)
+  const [raceSales, setRaceSales] = useState<RaceSales>(INITIAL_RACE_SALES)
   const [tickets, setTickets] = useState<SoldTicket[]>([])
   const [printerOk, setPrinterOk] = useState(true)
   const [payoutPrefill, setPayoutPrefill] = useState<string>()
@@ -44,9 +45,24 @@ export function TerminalApp() {
 
   const online = !pending || !(scenario === 'network-landed' || scenario === 'network-lost')
 
+  const applyRaceSales = (lines: BetLine[], sign: 1 | -1) => {
+    setRaceSales((current) => {
+      const next = { ...current }
+      const races = new Set<string>()
+      for (const line of lines) {
+        const entry = next[line.raceId] ?? { sales: 0, tickets: 0 }
+        next[line.raceId] = { ...entry, sales: entry.sales + sign * line.stake }
+        races.add(line.raceId)
+      }
+      for (const id of races) next[id] = { ...next[id], tickets: next[id].tickets + sign }
+      return next
+    })
+  }
+
   const commitTicket = (t: SoldTicket) => {
     setCredit((c) => c - t.total)
     setDay((d) => ({ ...d, sales: d.sales + t.total, ticketsSold: d.ticketsSold + 1 }))
+    applyRaceSales(t.lines, 1)
     setTickets((ts) => [t, ...ts])
     setCart([])
   }
@@ -57,6 +73,7 @@ export function TerminalApp() {
     setTickets((ts) => ts.map((x) => (x.number === number ? { ...x, cancelled: true } : x)))
     setCredit((c) => c + t.total)
     setDay((d) => ({ ...d, cancellations: d.cancellations + t.total }))
+    applyRaceSales(t.lines, -1)
   }
 
   const openDemoTicket = (n: string) => {
@@ -133,6 +150,7 @@ export function TerminalApp() {
             availableCredit={credit}
             salesToday={day.sales}
             ticketCount={day.ticketsSold}
+            raceSales={raceSales}
             onOpen={setScreen}
           />
         )}

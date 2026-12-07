@@ -13,7 +13,7 @@ import {
   ChevronRight,
   type LucideIcon,
 } from 'lucide-react'
-import { AGENT, RACES, GAMES } from '@/lib/mock-data'
+import { AGENT, RACES, GAMES, type RaceSales } from '@/lib/mock-data'
 import { productLabel, type OperatorConfig, type ProductCode } from '@/lib/operators'
 import { cn } from '@/lib/utils'
 import { Money } from './primitives'
@@ -38,6 +38,7 @@ export function HomeScreen({
   availableCredit,
   salesToday,
   ticketCount,
+  raceSales,
   onOpen,
 }: {
   operator: OperatorConfig
@@ -46,9 +47,13 @@ export function HomeScreen({
   availableCredit: number
   salesToday: number
   ticketCount: number
+  raceSales: RaceSales
   onOpen: (product: ProductCode) => void
 }) {
   const quinte = RACES.find((r) => r.games.includes('QUINTE'))
+  const currentRace = RACES.find((r) => r.closesInMinutes > 0) ?? RACES[0]
+  const byRace = operator.salesPeriod === 'race'
+  const sales = byRace ? (raceSales[currentRace.id] ?? { sales: 0, tickets: 0 }) : { sales: salesToday, tickets: ticketCount }
   const products = operator.products.filter((p) => p !== 'HORSE')
   const lowCredit = availableCredit < 50000
 
@@ -74,9 +79,11 @@ export function HomeScreen({
             />
           </div>
           <div className="text-right">
-            <p className="text-xs text-ink-foreground/70">Ventes du jour</p>
-            <Money value={salesToday} className="text-base" />
-            <p className="text-[11px] text-ink-foreground/70">{ticketCount} tickets</p>
+            <p className="text-xs text-ink-foreground/70">
+              {byRace ? `Ventes ${currentRace.id} · ${currentRace.depart}` : 'Ventes du jour'}
+            </p>
+            <Money value={sales.sales} className="text-base" />
+            <p className="text-[11px] text-ink-foreground/70">{sales.tickets} tickets</p>
           </div>
         </div>
       </section>
