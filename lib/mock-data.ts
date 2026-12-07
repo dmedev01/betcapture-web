@@ -182,6 +182,14 @@ export const INITIAL_DAY: DaySummary = {
   remitted: 50000,
 }
 
+export type RaceSales = Record<string, { sales: number; tickets: number }>
+
+export const INITIAL_RACE_SALES: RaceSales = {
+  R1C3: { sales: 38500, tickets: 14 },
+  R1C4: { sales: 96000, tickets: 31 },
+  R1C5: { sales: 12400, tickets: 5 },
+}
+
 export type WinningLookup =
   | {
       status: 'winner'

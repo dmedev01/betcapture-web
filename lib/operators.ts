@@ -20,6 +20,8 @@ export type OperatorConfig = {
   brand: string
   brandForeground: string
   products: ProductCode[]
+  /** How the home card groups agent sales: per PMU race (PMU-Mali) or per calendar day. */
+  salesPeriod: 'race' | 'day'
   limits: {
     minStake: number
     maxStake: number
@@ -41,6 +43,7 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     brand: '#006b45',
     brandForeground: '#ffffff',
     products: ['HORSE', 'LOTO', 'LUCKY', 'TICKET', 'CAISSE', 'TELLER', 'SETTINGS'],
+    salesPeriod: 'race',
     limits: {
       minStake: 200,
       maxStake: 500000,
@@ -60,6 +63,7 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     brand: '#d9600b',
     brandForeground: '#ffffff',
     products: ['HORSE', 'LOTO', 'SPORTCASH', 'TICKET', 'CAISSE', 'TELLER', 'SETTINGS'],
+    salesPeriod: 'day',
     limits: {
       minStake: 500,
       maxStake: 1000000,
@@ -79,6 +83,7 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     brand: '#c8076c',
     brandForeground: '#ffffff',
     products: ['HORSE', 'SPORTCASH', 'TICKET', 'CAISSE', 'SETTINGS'],
+    salesPeriod: 'day',
     limits: {
       minStake: 250,
       maxStake: 750000,
