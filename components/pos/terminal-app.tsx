@@ -13,7 +13,7 @@ import { TicketSheet } from './pmu/ticket-sheet'
 import { AppBar } from './primitives'
 import { LoginScreen } from './settings/access-dialogs'
 import { SettingsScreen } from './settings/settings-screen'
-import { INITIAL_AGENT, INITIAL_HELPERS, INITIAL_SERVER, type AgentProfile, type Helper, type ServerConfig } from '@/lib/settings'
+import { INITIAL_AGENT, INITIAL_HELPERS, INITIAL_SERVERS, type AgentProfile, type Helper, type ServerConfigs } from '@/lib/settings'
 import { StatusBar } from './status-bar'
 import { TransactionDialog } from './transaction-dialog'
 
@@ -39,7 +39,7 @@ export function TerminalApp() {
   const [printerOk, setPrinterOk] = useState(true)
   const [payoutPrefill, setPayoutPrefill] = useState<string>()
   const [agent, setAgent] = useState<AgentProfile>(INITIAL_AGENT)
-  const [server, setServer] = useState<ServerConfig>(INITIAL_SERVER)
+  const [servers, setServers] = useState<ServerConfigs>(INITIAL_SERVERS)
   const [helpers, setHelpers] = useState<Helper[]>(INITIAL_HELPERS)
   const [loggedIn, setLoggedIn] = useState(true)
 
@@ -125,14 +125,14 @@ export function TerminalApp() {
           <SettingsScreen
             operator={operator}
             agent={agent}
-            server={server}
+            servers={servers}
             helpers={helpers}
             tickets={tickets}
             scenario={scenario}
             printerOk={printerOk}
             cartCount={cart.length}
             onAgentSaved={setAgent}
-            onServerSaved={setServer}
+            onServerSaved={(product, config) => setServers((s) => ({ ...s, [product]: config }))}
             onHelpersChange={setHelpers}
             onPrinterChange={setPrinterOk}
             onLogout={() => {
