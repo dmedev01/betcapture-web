@@ -1,10 +1,29 @@
 'use client'
 
+import { useState } from 'react'
 import { AppBar, PosButton } from './primitives'
+import { AGENT_PIN, DevicePinDialog } from './settings/access-dialogs'
 
 const ITEMS: { id: string; label: string; soon?: boolean }[] = [{ id: 'vouchers', label: 'VOUCHERS', soon: true }]
 
 export function OperationsScreen({ onBack }: { onBack: () => void }) {
+  const [unlocked, setUnlocked] = useState(false)
+
+  if (!unlocked)
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <AppBar title="Opérations" onBack={onBack} />
+        <DevicePinDialog
+          expected={AGENT_PIN}
+          label="PIN agent"
+          prompt="Entrez votre PIN pour accéder aux opérations."
+          errorText="PIN incorrect. Réessayez."
+          onSuccess={() => setUnlocked(true)}
+          onDismiss={onBack}
+        />
+      </div>
+    )
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <AppBar title="Opérations" onBack={onBack} />

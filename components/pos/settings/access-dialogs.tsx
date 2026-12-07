@@ -24,7 +24,10 @@ function Scrim({ label, onDismiss, children }: { label: string; onDismiss: () =>
   )
 }
 
-/** PIN gate: ACESS_LOG_PIN in front of Configuration Serveur, agent PIN in front of Caisse. */
+/** Simulation only: the real terminal checks the agent PIN with the server. */
+export const AGENT_PIN = '1357'
+
+/** PIN gate: ACESS_LOG_PIN in front of Configuration Serveur, agent PIN in front of Caisse and Opérations. */
 export function DevicePinDialog({
   expected,
   onSuccess,

@@ -9,12 +9,11 @@ import type { Scenario, SoldTicket } from '@/lib/terminal-types'
 import { cn } from '@/lib/utils'
 import { PayoutScreen } from './payout-screen'
 import { AppBar, Money, PosButton } from './primitives'
-import { DevicePinDialog } from './settings/access-dialogs'
+import { AGENT_PIN, DevicePinDialog } from './settings/access-dialogs'
 
 export type CaisseView = 'menu' | 'solde' | 'ticket' | 'annuler' | 'hippique' | 'versement'
 const DENOMINATIONS = [10000, 5000, 2000, 1000, 500, 250, 100]
-/** Simulation only: the real terminal checks the agent PIN with the server. */
-const CAISSE_PIN = '1357'
+const CAISSE_PIN = AGENT_PIN
 
 export function CaisseScreen({
   operator,
