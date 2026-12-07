@@ -1,23 +1,31 @@
 'use client'
 
-import { CircleCheck, Loader2, Minus, Plus, Printer, RotateCcw, XCircle } from 'lucide-react'
+import { ChevronRight, CircleCheck, Loader2, Minus, Plus, Printer, RotateCcw, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatAmount, formatTicketNumber, formatTime } from '@/lib/format'
-import type { DaySummary } from '@/lib/mock-data'
+import { RACES, type DaySummary, type RaceSales } from '@/lib/mock-data'
 import type { OperatorConfig } from '@/lib/operators'
 import type { Scenario, SoldTicket } from '@/lib/terminal-types'
 import { cn } from '@/lib/utils'
+import { PayoutScreen } from './payout-screen'
 import { AppBar, Money, PosButton } from './primitives'
+import { DevicePinDialog } from './settings/access-dialogs'
 
-type Tab = 'synthese' | 'versement' | 'tickets'
+export type CaisseView = 'menu' | 'solde' | 'ticket' | 'annuler' | 'hippique' | 'versement'
 const DENOMINATIONS = [10000, 5000, 2000, 1000, 500, 250, 100]
+/** Simulation only: the real terminal checks the agent PIN with the server. */
+const CAISSE_PIN = '1357'
 
 export function CaisseScreen({
   operator,
   day,
   availableCredit,
   tickets,
+  raceSales,
   scenario,
+  initialView = 'menu',
+  payoutPrefill,
+  onPaid,
   onRemit,
   onCancelTicket,
   onBack,
@@ -26,41 +34,145 @@ export function CaisseScreen({
   day: DaySummary
   availableCredit: number
   tickets: SoldTicket[]
+  raceSales: RaceSales
   scenario: Scenario
+  initialView?: CaisseView
+  payoutPrefill?: string
+  onPaid: (amount: number) => void
   onRemit: (amount: number) => void
   onCancelTicket: (number: string) => void
   onBack: () => void
 }) {
-  const [tab, setTab] = useState<Tab>('synthese')
+  const [unlocked, setUnlocked] = useState(false)
+  const [view, setView] = useState<CaisseView>(initialView)
   const dueToRemit = day.sales - day.payouts - day.cancellations - day.remitted
+  const toMenu = () => setView('menu')
 
+  if (!unlocked)
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <AppBar title="Caisse" onBack={onBack} />
+        <DevicePinDialog
+          expected={CAISSE_PIN}
+          label="PIN agent"
+          prompt="Entrez votre PIN pour accéder à la caisse."
+          errorText="PIN incorrect. Réessayez."
+          onSuccess={() => setUnlocked(true)}
+          onDismiss={onBack}
+        />
+      </div>
+    )
+
+  if (view === 'ticket')
+    return <PayoutScreen operator={operator} scenario={scenario} prefill={payoutPrefill} onPaid={onPaid} onBack={toMenu} />
+
+  if (view === 'menu') {
+    const items: { id: Exclude<CaisseView, 'menu'> | 'loto'; label: string; soon?: boolean }[] = [
+      { id: 'solde', label: 'SOLDE' },
+      { id: 'ticket', label: 'TICKET GAGNANT' },
+      { id: 'annuler', label: 'ANNULER TICKET' },
+      { id: 'hippique', label: 'RAPPORTS HIPPIQUE' },
+      ...(operator.products.includes('LOTO') ? [{ id: 'loto' as const, label: 'RAPPORT LOTO', soon: true }] : []),
+      { id: 'versement', label: 'VERSEMENT' },
+    ]
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <AppBar title="Caisse" subtitle={`Journée du ${new Date().toLocaleDateString('fr-FR')}`} onBack={onBack} />
+        <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
+          {items.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                disabled={item.soon}
+                onClick={() => item.id !== 'loto' && setView(item.id)}
+                className="flex min-h-14 w-full items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 text-left text-sm font-bold active:bg-secondary disabled:opacity-60"
+              >
+                {item.label}
+                {item.soon ? (
+                  <span className="rounded bg-secondary px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground">BIENTÔT</span>
+                ) : (
+                  <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="shrink-0 border-t border-border p-3">
+          <PosButton variant="outline" className="w-full" onClick={onBack}>
+            Précédent
+          </PosButton>
+        </div>
+      </div>
+    )
+  }
+
+  const titles = { solde: 'Solde', annuler: 'Annuler ticket', hippique: 'Rapports hippique', versement: 'Versement' } as const
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <AppBar title="Caisse" subtitle={`Journée du ${new Date().toLocaleDateString('fr-FR')}`} onBack={onBack} />
-      <div className="grid shrink-0 grid-cols-3 gap-1 border-b border-border bg-card p-1.5" role="tablist">
-        {(
-          [
-            ['synthese', 'Synthèse'],
-            ['versement', 'Versement'],
-            ['tickets', 'Tickets'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            className={cn('h-11 rounded-md text-sm font-semibold', tab === id ? 'bg-ink text-ink-foreground' : 'active:bg-secondary')}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {tab === 'synthese' && <Synthese operator={operator} day={day} availableCredit={availableCredit} due={dueToRemit} onVersement={() => setTab('versement')} />}
-      {tab === 'versement' && <Versement operator={operator} due={dueToRemit} scenario={scenario} onRemit={onRemit} />}
-      {tab === 'tickets' && <Tickets operator={operator} tickets={tickets} onCancel={onCancelTicket} />}
+      <AppBar title={titles[view]} subtitle="Caisse" onBack={toMenu} />
+      {view === 'solde' && (
+        <Synthese operator={operator} day={day} availableCredit={availableCredit} due={dueToRemit} onVersement={() => setView('versement')} />
+      )}
+      {view === 'versement' && <Versement operator={operator} due={dueToRemit} scenario={scenario} onRemit={onRemit} />}
+      {view === 'annuler' && <Tickets operator={operator} tickets={tickets} onCancel={onCancelTicket} />}
+      {view === 'hippique' && <HippiqueReport operator={operator} raceSales={raceSales} />}
     </div>
+  )
+}
+
+function HippiqueReport({ operator, raceSales }: { operator: OperatorConfig; raceSales: RaceSales }) {
+  const [printing, setPrinting] = useState<'idle' | 'printing' | 'done'>('idle')
+  useEffect(() => {
+    if (printing !== 'printing') return
+    const id = setTimeout(() => setPrinting('done'), 1200)
+    return () => clearTimeout(id)
+  }, [printing])
+
+  const rows = RACES.filter((r) => raceSales[r.id]?.tickets)
+  const total = rows.reduce((s, r) => s + raceSales[r.id].sales, 0)
+  const count = rows.reduce((s, r) => s + raceSales[r.id].tickets, 0)
+
+  return (
+    <>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+        {rows.length === 0 ? (
+          <p className="p-6 text-center text-sm text-muted-foreground">Aucune vente hippique pour le moment.</p>
+        ) : (
+          <ul className="flex flex-col rounded-xl bg-card px-3 py-1">
+            {rows.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-2 border-b border-border py-2.5">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold">
+                    {r.id} · {r.depart}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {r.name} · {raceSales[r.id].tickets} tickets
+                  </p>
+                </div>
+                <span className="font-mono text-base font-semibold tabular">{formatAmount(raceSales[r.id].sales)}</span>
+              </li>
+            ))}
+            <li className="flex items-center justify-between border-t-2 border-ink py-2">
+              <span className="text-sm font-bold">
+                Total ({count} tickets, {operator.currency})
+              </span>
+              <span className="font-mono text-xl font-bold tabular">{formatAmount(total)}</span>
+            </li>
+          </ul>
+        )}
+        {printing === 'done' && (
+          <p className="flex items-center gap-2 rounded-lg bg-success px-3 py-2 text-sm font-semibold text-success-foreground">
+            <CircleCheck className="size-5" aria-hidden /> Rapport hippique imprimé
+          </p>
+        )}
+      </div>
+      <div className="shrink-0 border-t border-border p-3">
+        <PosButton className="w-full" variant="outline" disabled={printing === 'printing' || rows.length === 0} onClick={() => setPrinting('printing')}>
+          {printing === 'printing' ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Printer className="size-5" aria-hidden />}
+          Imprimer le rapport
+        </PosButton>
+      </div>
+    </>
   )
 }
 

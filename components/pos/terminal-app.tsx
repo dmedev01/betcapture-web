@@ -7,7 +7,6 @@ import { DEVICE_SIZES, type BetLine, type DeviceSize, type Scenario, type SoldTi
 import { CaisseScreen } from './caisse-screen'
 import { DemoPanel } from './demo-panel'
 import { HomeScreen } from './home-screen'
-import { PayoutScreen } from './payout-screen'
 import { PmuScreen } from './pmu/pmu-screen'
 import { TicketSheet } from './pmu/ticket-sheet'
 import { AppBar } from './primitives'
@@ -78,7 +77,7 @@ export function TerminalApp() {
 
   const openDemoTicket = (n: string) => {
     setPayoutPrefill(`${n}#${Date.now()}`)
-    setScreen('TICKET')
+    setScreen('CAISSE')
     setDemoOpen(false)
   }
 
@@ -164,34 +163,33 @@ export function TerminalApp() {
             onBack={() => setScreen('home')}
           />
         )}
-        {screen === 'TICKET' && (
-          <PayoutScreen
-            operator={operator}
-            scenario={scenario}
-            prefill={payoutPrefill?.split('#')[0]}
-            onPaid={(amount) => {
-              setCredit((c) => c + amount)
-              setDay((d) => ({ ...d, payouts: d.payouts + amount, ticketsPaid: d.ticketsPaid + 1 }))
-            }}
-            onBack={() => setScreen('home')}
-          />
-        )}
-        {screen === 'CAISSE' && (
+        {loggedIn && screen === 'CAISSE' && (
           <CaisseScreen
+            key={payoutPrefill ?? 'caisse'}
             operator={operator}
             day={day}
             availableCredit={credit}
             tickets={tickets}
+            raceSales={raceSales}
             scenario={scenario}
+            initialView={payoutPrefill ? 'ticket' : 'menu'}
+            payoutPrefill={payoutPrefill?.split('#')[0]}
+            onPaid={(amount) => {
+              setCredit((c) => c + amount)
+              setDay((d) => ({ ...d, payouts: d.payouts + amount, ticketsPaid: d.ticketsPaid + 1 }))
+            }}
             onRemit={(amount) => {
               setCredit((c) => Math.min(AGENT.creditLimit, c + amount))
               setDay((d) => ({ ...d, remitted: d.remitted + amount }))
             }}
             onCancelTicket={cancelTicket}
-            onBack={() => setScreen('home')}
+            onBack={() => {
+              setPayoutPrefill(undefined)
+              setScreen('home')
+            }}
           />
         )}
-        {loggedIn && !(['home', 'HORSE', 'TICKET', 'CAISSE', 'SETTINGS'] as Screen[]).includes(screen) && (
+        {loggedIn && !(['home', 'HORSE', 'CAISSE', 'SETTINGS'] as Screen[]).includes(screen) && (
           <div className="flex min-h-0 flex-1 flex-col">
             <AppBar title={productLabel(screen as Exclude<Screen, 'home'>, operatorCode)} onBack={() => setScreen('home')} />
             <p className="p-6 text-center text-sm leading-relaxed text-muted-foreground">
