@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { PayoutScreen } from './payout-screen'
 import { AppBar, Money, PosButton } from './primitives'
 import { AGENT_PIN, DevicePinDialog } from './settings/access-dialogs'
+import { SoldeScreen } from './solde-screen'
 
 export type CaisseView = 'menu' | 'solde' | 'ticket' | 'annuler' | 'hippique' | 'versement'
 const DENOMINATIONS = [10000, 5000, 2000, 1000, 500, 250, 100]
@@ -105,13 +106,12 @@ export function CaisseScreen({
     )
   }
 
-  const titles = { solde: 'Solde', annuler: 'Annuler ticket', hippique: 'Rapports hippique', versement: 'Versement' } as const
+  if (view === 'solde') return <SoldeScreen operator={operator} raceSales={raceSales} scenario={scenario} onBack={toMenu} />
+
+  const titles = { annuler: 'Annuler ticket', hippique: 'Rapports hippique', versement: 'Versement' } as const
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <AppBar title={titles[view]} subtitle="Caisse" onBack={toMenu} />
-      {view === 'solde' && (
-        <Synthese operator={operator} day={day} availableCredit={availableCredit} due={dueToRemit} onVersement={() => setView('versement')} />
-      )}
       {view === 'versement' && <Versement operator={operator} due={dueToRemit} scenario={scenario} onRemit={onRemit} />}
       {view === 'annuler' && <Tickets operator={operator} tickets={tickets} onCancel={onCancelTicket} />}
       {view === 'hippique' && <HippiqueReport operator={operator} raceSales={raceSales} />}
@@ -184,59 +184,6 @@ function Row({ label, value, sign, strong }: { label: string; value: number; sig
         {formatAmount(value)}
       </span>
     </div>
-  )
-}
-
-function Synthese({
-  operator,
-  day,
-  availableCredit,
-  due,
-  onVersement,
-}: {
-  operator: OperatorConfig
-  day: DaySummary
-  availableCredit: number
-  due: number
-  onVersement: () => void
-}) {
-  const [printing, setPrinting] = useState<'idle' | 'printing' | 'done'>('idle')
-  useEffect(() => {
-    if (printing !== 'printing') return
-    const id = setTimeout(() => setPrinting('done'), 1200)
-    return () => clearTimeout(id)
-  }, [printing])
-
-  return (
-    <>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
-        <div className="flex flex-col rounded-xl bg-card px-3 py-1">
-          <Row label={`Ventes (${day.ticketsSold} tickets)`} value={day.sales} sign="+" />
-          <Row label={`Paiements (${day.ticketsPaid})`} value={day.payouts} sign="−" />
-          <Row label="Annulations" value={day.cancellations} sign="−" />
-          <Row label="Déjà versé" value={day.remitted} sign="−" />
-          <Row label={`Net à verser (${operator.currency})`} value={due} strong />
-        </div>
-        <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2.5">
-          <span className="text-sm">Crédit disponible</span>
-          <Money value={availableCredit} currency={operator.currency} className="text-lg" />
-        </div>
-        {printing === 'done' && (
-          <p className="flex items-center gap-2 rounded-lg bg-success px-3 py-2 text-sm font-semibold text-success-foreground">
-            <CircleCheck className="size-5" aria-hidden /> Rapport d’activité imprimé
-          </p>
-        )}
-      </div>
-      <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-border p-3">
-        <PosButton variant="outline" disabled={printing === 'printing'} onClick={() => setPrinting('printing')}>
-          {printing === 'printing' ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Printer className="size-5" aria-hidden />}
-          Rapport
-        </PosButton>
-        <PosButton onClick={onVersement} disabled={due <= 0}>
-          Verser
-        </PosButton>
-      </div>
-    </>
   )
 }
 
