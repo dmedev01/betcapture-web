@@ -9,11 +9,12 @@ import { AnnulerTicketScreen } from './annuler-ticket-screen'
 import { PayoutScreen } from './payout-screen'
 import { AppBar, PosButton } from './primitives'
 import { AGENT_PIN, DevicePinDialog } from './settings/access-dialogs'
+import { RapportLotoScreen } from './rapport-loto-screen'
 import { RapportsHippiqueScreen } from './rapports-hippique-screen'
 import { MenuList, SoldeScreen } from './solde-screen'
 import { VersementScreen, type VersementSlot } from './versement-screen'
 
-export type CaisseView = 'menu' | 'solde' | 'ticket' | 'annuler' | 'hippique' | 'versement'
+export type CaisseView = 'menu' | 'solde' | 'ticket' | 'annuler' | 'hippique' | 'loto' | 'versement'
 const CAISSE_PIN = AGENT_PIN
 
 export function CaisseScreen({
@@ -71,12 +72,12 @@ export function CaisseScreen({
     )
 
   if (view === 'menu') {
-    const items: { id: Exclude<CaisseView, 'menu'> | 'loto'; label: string; soon?: boolean }[] = [
+    const items: { id: Exclude<CaisseView, 'menu'>; label: string; soon?: boolean }[] = [
       { id: 'solde', label: 'SOLDE' },
       { id: 'ticket', label: 'TICKET GAGNANT' },
       { id: 'annuler', label: 'ANNULER TICKET' },
       { id: 'hippique', label: 'RAPPORTS HIPPIQUE' },
-      ...(operator.products.includes('LOTO') ? [{ id: 'loto' as const, label: 'RAPPORT LOTO', soon: true }] : []),
+      ...(operator.products.includes('LOTO') ? [{ id: 'loto' as const, label: 'RAPPORT LOTO' }] : []),
       { id: 'versement', label: 'VERSEMENT' },
     ]
     return (
@@ -88,7 +89,7 @@ export function CaisseScreen({
               <button
                 type="button"
                 disabled={item.soon}
-                onClick={() => item.id !== 'loto' && setView(item.id)}
+                onClick={() => setView(item.id)}
                 className="flex min-h-14 w-full items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 text-left text-sm font-bold active:bg-secondary disabled:opacity-60"
               >
                 {item.label}
@@ -128,6 +129,8 @@ export function CaisseScreen({
         onBack={toMenu}
       />
     )
+
+  if (view === 'loto') return <RapportLotoScreen operator={operator} scenario={scenario} onBack={toMenu} />
 
   return <RapportsHippiqueScreen operator={operator} scenario={scenario} onBack={toMenu} />
 }
