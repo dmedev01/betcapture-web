@@ -57,11 +57,11 @@ export function HomeScreen({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
-      <section aria-label="Agent" className="flex flex-col gap-3 rounded-xl bg-ink p-4 text-ink-foreground">
+      <section aria-label="Agent" className="flex flex-col gap-3 rounded-xl bg-primary p-4 text-primary-foreground">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{agentName}</p>
-            <p className="truncate text-xs text-ink-foreground/70">
+            <p className="truncate text-xs text-primary-foreground/80">
               {agentMatricule} · {AGENT.point}
             </p>
           </div>
@@ -69,7 +69,7 @@ export function HomeScreen({
         </div>
         <div className="flex items-end justify-between gap-2">
           <div>
-            <p className="text-xs text-ink-foreground/70">Crédit disponible</p>
+            <p className="text-xs text-primary-foreground/80">Crédit disponible</p>
             <Money
               value={availableCredit}
               currency={operator.currency}
@@ -77,11 +77,11 @@ export function HomeScreen({
             />
           </div>
           <div className="text-right">
-            <p className="text-xs text-ink-foreground/70">
+            <p className="text-xs text-primary-foreground/80">
               {byRace ? `Ventes ${currentRace.id} · ${currentRace.depart}` : 'Ventes du jour'}
             </p>
             <Money value={sales.sales} className="text-base" />
-            <p className="text-[11px] text-ink-foreground/70">{sales.tickets} tickets</p>
+            <p className="text-[11px] text-primary-foreground/80">{sales.tickets} tickets</p>
           </div>
         </div>
       </section>
@@ -96,13 +96,13 @@ export function HomeScreen({
               type="button"
               onClick={() => onOpen(p)}
               className={cn(
-                'flex min-h-20 flex-col items-start justify-between gap-2 rounded-xl bg-primary p-3 text-left text-primary-foreground active:bg-primary/85',
+                'flex min-h-20 flex-col items-start justify-between gap-2 rounded-xl border border-border bg-card p-3 text-left text-card-foreground active:bg-muted',
               )}
             >
               <span className="flex w-full items-start justify-between gap-2">
-                <Icon className="size-6 shrink-0" aria-hidden />
+                <Icon className="size-6 shrink-0 text-primary" aria-hidden />
                 {!built && (
-                  <span className="rounded bg-primary-foreground/20 px-1.5 py-0.5 text-[10px] font-medium uppercase leading-none text-primary-foreground">
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase leading-none text-muted-foreground">
                     Bientôt
                   </span>
                 )}
