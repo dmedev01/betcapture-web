@@ -9,6 +9,7 @@ import type { VersementSlot } from './versement-screen'
 import { OperationsScreen } from './operations-screen'
 import { DemoPanel } from './demo-panel'
 import { HomeScreen } from './home-screen'
+import { LotoScreen } from './loto/loto-screen'
 import { PmuScreen } from './pmu/pmu-screen'
 import { TicketSheet } from './pmu/ticket-sheet'
 import { AppBar } from './primitives'
@@ -195,7 +196,21 @@ export function TerminalApp() {
           />
         )}
         {loggedIn && screen === 'TELLER' && <OperationsScreen onBack={() => setScreen('home')} />}
-        {loggedIn && !(['home', 'HORSE', 'CAISSE', 'TELLER', 'SETTINGS'] as Screen[]).includes(screen) && (
+        {loggedIn && screen === 'LOTO' && (
+          <LotoScreen
+            key={operatorCode}
+            operator={operator}
+            scenario={scenario}
+            availableCredit={credit}
+            onSold={(total) => {
+              setCredit((c) => c - total)
+              setDay((d) => ({ ...d, sales: d.sales + total, ticketsSold: d.ticketsSold + 1 }))
+            }}
+            onPrinterChange={setPrinterOk}
+            onBack={() => setScreen('home')}
+          />
+        )}
+        {loggedIn && !(['home', 'HORSE', 'LOTO', 'CAISSE', 'TELLER', 'SETTINGS'] as Screen[]).includes(screen) && (
           <div className="flex min-h-0 flex-1 flex-col">
             <AppBar title={productLabel(screen as Exclude<Screen, 'home'>, operatorCode)} onBack={() => setScreen('home')} />
             <p className="p-6 text-center text-sm leading-relaxed text-muted-foreground">
