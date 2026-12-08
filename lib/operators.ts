@@ -82,7 +82,7 @@ export const OPERATORS: Record<OperatorCode, OperatorConfig> = {
     currency: 'FCFA',
     brand: '#c8076c',
     brandForeground: '#ffffff',
-    products: ['HORSE', 'SPORTCASH', 'CAISSE', 'SETTINGS'],
+    products: ['HORSE', 'SPORTCASH', 'LOTO', 'CAISSE', 'SETTINGS'],
     salesPeriod: 'day',
     limits: {
       minStake: 250,
