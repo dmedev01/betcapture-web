@@ -10,6 +10,8 @@ import { OperationsScreen } from './operations-screen'
 import { DemoPanel } from './demo-panel'
 import { HomeScreen } from './home-screen'
 import { LotoScreen } from './loto/loto-screen'
+import { MillionnaireScreen } from './millionnaire/millionnaire-screen'
+import type { InstantSale, InstantSlot } from '@/lib/millionnaire'
 import { PmuScreen } from './pmu/pmu-screen'
 import { TicketSheet } from './pmu/ticket-sheet'
 import { AppBar } from './primitives'
@@ -45,6 +47,8 @@ export function TerminalApp() {
   const [servers, setServers] = useState<ServerConfigs>(INITIAL_SERVERS)
   const [helpers, setHelpers] = useState<Helper[]>(INITIAL_HELPERS)
   const [loggedIn, setLoggedIn] = useState(true)
+  const [instantSales, setInstantSales] = useState<InstantSale[]>([])
+  const [instantSlot, setInstantSlot] = useState<InstantSlot | null>(null)
 
   const online = !pending || !(scenario === 'network-landed' || scenario === 'network-lost')
 
@@ -210,7 +214,25 @@ export function TerminalApp() {
             onBack={() => setScreen('home')}
           />
         )}
-        {loggedIn && !(['home', 'HORSE', 'LOTO', 'CAISSE', 'TELLER', 'SETTINGS'] as Screen[]).includes(screen) && (
+        {loggedIn && screen === 'LUCKY' && (
+          <MillionnaireScreen
+            key={operatorCode}
+            operator={operator}
+            scenario={scenario}
+            availableCredit={credit}
+            sales={instantSales}
+            slot={instantSlot}
+            onSlotChange={setInstantSlot}
+            onSold={(sale) => {
+              setCredit((c) => c - sale.game.price)
+              setDay((d) => ({ ...d, sales: d.sales + sale.game.price, ticketsSold: d.ticketsSold + 1 }))
+              setInstantSales((s) => [sale, ...s])
+            }}
+            onPrinterChange={setPrinterOk}
+            onBack={() => setScreen('home')}
+          />
+        )}
+        {loggedIn && !(['home', 'HORSE', 'LOTO', 'LUCKY', 'CAISSE', 'TELLER', 'SETTINGS'] as Screen[]).includes(screen) && (
           <div className="flex min-h-0 flex-1 flex-col">
             <AppBar title={productLabel(screen as Exclude<Screen, 'home'>, operatorCode)} onBack={() => setScreen('home')} />
             <p className="p-6 text-center text-sm leading-relaxed text-muted-foreground">

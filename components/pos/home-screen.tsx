@@ -28,7 +28,7 @@ const ICONS: Record<ProductCode, LucideIcon | Icon> = {
   SETTINGS: Settings,
 }
 
-const BUILT: ProductCode[] = ['HORSE', 'LOTO', 'TICKET', 'CAISSE', 'TELLER', 'SETTINGS']
+const BUILT: ProductCode[] = ['HORSE', 'LOTO', 'LUCKY', 'TICKET', 'CAISSE', 'TELLER', 'SETTINGS']
 
 export function HomeScreen({
   operator,
