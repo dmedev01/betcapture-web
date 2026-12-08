@@ -3,13 +3,14 @@
 import { ChevronRight, CircleCheck, Loader2, Minus, Plus, Printer, RotateCcw, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatAmount, formatTicketNumber, formatTime } from '@/lib/format'
-import { AGENT, RACES, type DaySummary, type RaceSales } from '@/lib/mock-data'
+import { RACES, type DaySummary, type RaceSales } from '@/lib/mock-data'
 import type { OperatorConfig } from '@/lib/operators'
 import type { Scenario, SoldTicket } from '@/lib/terminal-types'
 import { cn } from '@/lib/utils'
 import { PayoutScreen } from './payout-screen'
 import { AppBar, Money, PosButton } from './primitives'
 import { AGENT_PIN, DevicePinDialog } from './settings/access-dialogs'
+import { SoldeScreen } from './solde-screen'
 
 export type CaisseView = 'menu' | 'solde' | 'ticket' | 'annuler' | 'hippique' | 'versement'
 const DENOMINATIONS = [10000, 5000, 2000, 1000, 500, 250, 100]
@@ -105,20 +106,12 @@ export function CaisseScreen({
     )
   }
 
-  const titles = { solde: 'Solde', annuler: 'Annuler ticket', hippique: 'Rapports hippique', versement: 'Versement' } as const
+  if (view === 'solde') return <SoldeScreen operator={operator} raceSales={raceSales} scenario={scenario} onBack={toMenu} />
+
+  const titles = { annuler: 'Annuler ticket', hippique: 'Rapports hippique', versement: 'Versement' } as const
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <AppBar title={titles[view]} subtitle="Caisse" onBack={toMenu} />
-      {view === 'solde' && (
-        <Solde
-          operator={operator}
-          day={day}
-          availableCredit={availableCredit}
-          due={dueToRemit}
-          scenario={scenario}
-          onVersement={() => setView('versement')}
-        />
-      )}
       {view === 'versement' && <Versement operator={operator} due={dueToRemit} scenario={scenario} onRemit={onRemit} />}
       {view === 'annuler' && <Tickets operator={operator} tickets={tickets} onCancel={onCancelTicket} />}
       {view === 'hippique' && <HippiqueReport operator={operator} raceSales={raceSales} />}
@@ -191,140 +184,6 @@ function Row({ label, value, sign, strong }: { label: string; value: number; sig
         {formatAmount(value)}
       </span>
     </div>
-  )
-}
-
-function Solde({
-  operator,
-  day,
-  availableCredit,
-  due,
-  scenario,
-  onVersement,
-}: {
-  operator: OperatorConfig
-  day: DaySummary
-  availableCredit: number
-  due: number
-  scenario: Scenario
-  onVersement: () => void
-}) {
-  const [load, setLoad] = useState<'loading' | 'ready' | 'failed'>('loading')
-  const [updatedAt, setUpdatedAt] = useState<Date | null>(null)
-  const [printing, setPrinting] = useState<'idle' | 'printing' | 'done'>('idle')
-
-  useEffect(() => {
-    if (load !== 'loading') return
-    const id = setTimeout(() => {
-      if (scenario === 'network-lost') return setLoad('failed')
-      setUpdatedAt(new Date())
-      setLoad('ready')
-    }, 900)
-    return () => clearTimeout(id)
-  }, [load, scenario])
-
-  useEffect(() => {
-    if (printing !== 'printing') return
-    const id = setTimeout(() => setPrinting('done'), 1200)
-    return () => clearTimeout(id)
-  }, [printing])
-
-  if (load === 'loading')
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center" role="status">
-        <Loader2 className="size-10 animate-spin" aria-hidden />
-        <p className="text-base font-bold">Consultation du solde…</p>
-      </div>
-    )
-
-  if (load === 'failed')
-    return (
-      <>
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-          <span className="flex size-16 items-center justify-center rounded-full bg-destructive text-destructive-foreground">
-            <XCircle className="size-9" aria-hidden />
-          </span>
-          <p className="text-xl font-bold">Solde indisponible</p>
-          <p className="text-sm text-muted-foreground">Le serveur n’a pas répondu. Vérifiez le réseau et réessayez.</p>
-        </div>
-        <div className="shrink-0 border-t border-border p-3">
-          <PosButton className="w-full" onClick={() => setLoad('loading')}>
-            <RotateCcw className="size-5" aria-hidden /> Réessayer
-          </PosButton>
-        </div>
-      </>
-    )
-
-  const limit = AGENT.creditLimit
-  const used = Math.max(0, limit - availableCredit)
-  const usedPct = Math.min(100, Math.round((used / limit) * 100))
-
-  return (
-    <>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
-        <section aria-labelledby="solde-due" className="flex flex-col gap-1 rounded-xl bg-primary p-4 text-primary-foreground">
-          <h2 id="solde-due" className="text-sm font-semibold opacity-90">
-            Solde à verser
-          </h2>
-          <p className="font-mono text-4xl font-bold leading-none tabular">
-            {formatAmount(Math.max(0, due))}
-            <span className="ml-1.5 text-base font-semibold opacity-80">{operator.currency}</span>
-          </p>
-          {updatedAt && <p className="text-xs opacity-80">Mis à jour à {formatTime(updatedAt)}</p>}
-        </section>
-
-        <section aria-labelledby="solde-detail" className="flex flex-col rounded-xl bg-card px-3 pt-2.5 pb-1">
-          <h2 id="solde-detail" className="text-xs font-semibold text-muted-foreground">
-            Détail des mouvements
-          </h2>
-          <Row label={`Ventes (${day.ticketsSold} tickets)`} value={day.sales} sign="+" />
-          <Row label={`Paiements gagnants (${day.ticketsPaid})`} value={day.payouts} sign="−" />
-          <Row label="Annulations" value={day.cancellations} sign="−" />
-          <Row label="Déjà versé" value={day.remitted} sign="−" />
-          <Row label={`Solde (${operator.currency})`} value={due} strong />
-        </section>
-
-        <section aria-labelledby="solde-credit" className="flex flex-col gap-2 rounded-xl bg-card p-3">
-          <div className="flex items-center justify-between">
-            <h2 id="solde-credit" className="text-xs font-semibold text-muted-foreground">
-              Crédit de jeu
-            </h2>
-            <span className="text-xs text-muted-foreground">Plafond {formatAmount(limit)}</span>
-          </div>
-          <div className="flex items-end justify-between">
-            <span className="text-sm">Disponible</span>
-            <Money value={availableCredit} currency={operator.currency} className="text-xl" />
-          </div>
-          <div
-            className="h-2 overflow-hidden rounded-full bg-secondary"
-            role="progressbar"
-            aria-label="Crédit utilisé"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={usedPct}
-          >
-            <div className="h-full rounded-full bg-primary" style={{ width: `${usedPct}%` }} />
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Utilisé {formatAmount(used)} ({usedPct} %)
-          </p>
-        </section>
-        {printing === 'done' && (
-          <p className="flex items-center gap-2 rounded-lg bg-success px-3 py-2 text-sm font-semibold text-success-foreground">
-            <CircleCheck className="size-5" aria-hidden /> Rapport d’activité imprimé
-          </p>
-        )}
-      </div>
-      <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-border p-3">
-        <PosButton variant="outline" disabled={printing === 'printing'} onClick={() => setPrinting('printing')}>
-          {printing === 'printing' ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Printer className="size-5" aria-hidden />}
-          Rapport
-        </PosButton>
-        <PosButton onClick={onVersement} disabled={due <= 0}>
-          Verser
-        </PosButton>
-      </div>
-    </>
   )
 }
 
