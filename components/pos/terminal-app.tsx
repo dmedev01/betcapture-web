@@ -12,6 +12,7 @@ import { HomeScreen } from './home-screen'
 import { LotoScreen } from './loto/loto-screen'
 import { MillionnaireScreen } from './millionnaire/millionnaire-screen'
 import type { InstantSale, InstantSlot } from '@/lib/millionnaire'
+import type { VoucherSlot } from '@/lib/vouchers'
 import { PmuScreen } from './pmu/pmu-screen'
 import { TicketSheet } from './pmu/ticket-sheet'
 import { AppBar } from './primitives'
@@ -49,6 +50,7 @@ export function TerminalApp() {
   const [loggedIn, setLoggedIn] = useState(true)
   const [instantSales, setInstantSales] = useState<InstantSale[]>([])
   const [instantSlot, setInstantSlot] = useState<InstantSlot | null>(null)
+  const [voucherSlot, setVoucherSlot] = useState<VoucherSlot | null>(null)
 
   const online = !pending || !(scenario === 'network-landed' || scenario === 'network-lost')
 
@@ -199,7 +201,22 @@ export function TerminalApp() {
             }}
           />
         )}
-        {loggedIn && screen === 'TELLER' && <OperationsScreen onBack={() => setScreen('home')} />}
+        {loggedIn && screen === 'TELLER' && (
+          <OperationsScreen
+            key={operatorCode}
+            operator={operator}
+            scenario={scenario}
+            availableCredit={credit}
+            voucherSlot={voucherSlot}
+            onVoucherSlotChange={setVoucherSlot}
+            onVoucherSold={(sale) => {
+              setCredit((c) => c - sale.amount)
+              setDay((d) => ({ ...d, sales: d.sales + sale.amount }))
+            }}
+            onPrinterChange={setPrinterOk}
+            onBack={() => setScreen('home')}
+          />
+        )}
         {loggedIn && screen === 'LOTO' && (
           <LotoScreen
             key={operatorCode}
