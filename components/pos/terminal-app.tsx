@@ -5,6 +5,7 @@ import { AGENT, INITIAL_DAY, INITIAL_RACE_SALES, type DaySummary, type RaceSales
 import { OPERATORS, productLabel, type OperatorCode, type ProductCode } from '@/lib/operators'
 import { DEVICE_SIZES, type BetLine, type DeviceSize, type Scenario, type SoldTicket } from '@/lib/terminal-types'
 import { CaisseScreen } from './caisse-screen'
+import type { VersementSlot } from './versement-screen'
 import { OperationsScreen } from './operations-screen'
 import { DemoPanel } from './demo-panel'
 import { HomeScreen } from './home-screen'
@@ -38,6 +39,7 @@ export function TerminalApp() {
   const [tickets, setTickets] = useState<SoldTicket[]>([])
   const [printerOk, setPrinterOk] = useState(true)
   const [payoutPrefill, setPayoutPrefill] = useState<string>()
+  const [versementSlot, setVersementSlot] = useState<VersementSlot | null>(null)
   const [agent, setAgent] = useState<AgentProfile>(INITIAL_AGENT)
   const [servers, setServers] = useState<ServerConfigs>(INITIAL_SERVERS)
   const [helpers, setHelpers] = useState<Helper[]>(INITIAL_HELPERS)
@@ -184,6 +186,8 @@ export function TerminalApp() {
               setDay((d) => ({ ...d, remitted: d.remitted + amount }))
             }}
             onCancelTicket={cancelTicket}
+            versementSlot={versementSlot}
+            onVersementSlotChange={setVersementSlot}
             onBack={() => {
               setPayoutPrefill(undefined)
               setScreen('home')

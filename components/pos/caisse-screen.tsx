@@ -1,25 +1,23 @@
 'use client'
 
-import { ChevronRight, CircleCheck, Info, Loader2, Minus, Plus, Printer, RotateCcw, XCircle } from 'lucide-react'
+import { ChevronRight, CircleCheck, Info, Loader2, Printer } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatAmount } from '@/lib/format'
 import { RACES, type DaySummary, type RaceSales } from '@/lib/mock-data'
 import type { OperatorConfig } from '@/lib/operators'
 import type { Scenario, SoldTicket } from '@/lib/terminal-types'
-import { cn } from '@/lib/utils'
 import { AnnulerTicketScreen } from './annuler-ticket-screen'
 import { PayoutScreen } from './payout-screen'
-import { AppBar, Money, PosButton } from './primitives'
+import { AppBar, PosButton } from './primitives'
 import { AGENT_PIN, DevicePinDialog } from './settings/access-dialogs'
 import { MenuList, SoldeScreen } from './solde-screen'
+import { VersementScreen, type VersementSlot } from './versement-screen'
 
 export type CaisseView = 'menu' | 'solde' | 'ticket' | 'annuler' | 'hippique' | 'versement'
-const DENOMINATIONS = [10000, 5000, 2000, 1000, 500, 250, 100]
 const CAISSE_PIN = AGENT_PIN
 
 export function CaisseScreen({
   operator,
-  day,
   availableCredit,
   tickets,
   raceSales,
@@ -29,6 +27,8 @@ export function CaisseScreen({
   onPaid,
   onRemit,
   onCancelTicket,
+  versementSlot,
+  onVersementSlotChange,
   onBack,
 }: {
   operator: OperatorConfig
@@ -42,11 +42,12 @@ export function CaisseScreen({
   onPaid: (amount: number) => void
   onRemit: (amount: number) => void
   onCancelTicket: (number: string) => void
+  versementSlot: VersementSlot | null
+  onVersementSlotChange: (slot: VersementSlot | null) => void
   onBack: () => void
 }) {
   const [unlocked, setUnlocked] = useState(false)
   const [view, setView] = useState<CaisseView>(initialView)
-  const dueToRemit = day.sales - day.payouts - day.cancellations - day.remitted
   const toMenu = () => setView('menu')
 
   if (!unlocked)
@@ -116,12 +117,22 @@ export function CaisseScreen({
       <AnnulerTicketScreen operator={operator} tickets={tickets} scenario={scenario} onCancel={onCancelTicket} onBack={toMenu} />
     )
 
-  const titles = { hippique: 'Rapports hippique', versement: 'Versement' } as const
+  if (view === 'versement')
+    return (
+      <VersementScreen
+        operator={operator}
+        scenario={scenario}
+        slot={versementSlot}
+        onSlotChange={onVersementSlotChange}
+        onRemit={onRemit}
+        onBack={toMenu}
+      />
+    )
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <AppBar title={titles[view]} subtitle="Caisse" onBack={toMenu} />
-      {view === 'versement' && <Versement operator={operator} due={dueToRemit} scenario={scenario} onRemit={onRemit} />}
-      {view === 'hippique' && <HippiqueReport operator={operator} raceSales={raceSales} />}
+      <AppBar title="Rapports hippique" subtitle="Caisse" onBack={toMenu} />
+      <HippiqueReport operator={operator} raceSales={raceSales} />
     </div>
   )
 }
@@ -224,145 +235,6 @@ function HippiqueReport({ operator, raceSales }: { operator: OperatorConfig; rac
         <PosButton className="w-full" variant="outline" disabled={printing === 'printing' || rows.length === 0} onClick={() => setPrinting('printing')}>
           {printing === 'printing' ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Printer className="size-5" aria-hidden />}
           Imprimer le rapport
-        </PosButton>
-      </div>
-    </>
-  )
-}
-
-function Row({ label, value, sign, strong }: { label: string; value: number; sign?: '+' | '−'; strong?: boolean }) {
-  return (
-    <div className={cn('flex items-center justify-between py-2', strong ? 'border-t-2 border-ink' : 'border-b border-border')}>
-      <span className={cn('text-sm', strong && 'font-bold')}>{label}</span>
-      <span className={cn('font-mono tabular', strong ? 'text-xl font-bold' : 'text-base font-semibold')}>
-        {sign && <span className="mr-1 text-muted-foreground">{sign}</span>}
-        {formatAmount(value)}
-      </span>
-    </div>
-  )
-}
-
-function Versement({
-  operator,
-  due,
-  scenario,
-  onRemit,
-}: {
-  operator: OperatorConfig
-  due: number
-  scenario: Scenario
-  onRemit: (amount: number) => void
-}) {
-  const [counts, setCounts] = useState<Record<number, number>>({})
-  const [phase, setPhase] = useState<'count' | 'sending' | 'done' | 'failed'>('count')
-  const [remitted, setRemitted] = useState(0)
-  const declared = DENOMINATIONS.reduce((s, d) => s + d * (counts[d] ?? 0), 0)
-  const gap = declared - due
-
-  useEffect(() => {
-    if (phase !== 'sending') return
-    const id = setTimeout(() => {
-      if (scenario === 'network-lost') return setPhase('failed')
-      setRemitted(declared)
-      onRemit(declared)
-      setCounts({})
-      setPhase('done')
-    }, 1400)
-    return () => clearTimeout(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase])
-
-  const step = (d: number, delta: number) => setCounts((c) => ({ ...c, [d]: Math.max(0, (c[d] ?? 0) + delta) }))
-
-  if (phase === 'sending')
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-        <Loader2 className="size-10 animate-spin" aria-hidden />
-        <p className="text-lg font-bold">Envoi du versement…</p>
-      </div>
-    )
-  if (phase === 'done' || phase === 'failed')
-    return (
-      <>
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-          <span
-            className={cn(
-              'flex size-16 items-center justify-center rounded-full',
-              phase === 'done' ? 'bg-success text-success-foreground' : 'bg-destructive text-destructive-foreground',
-            )}
-          >
-            {phase === 'done' ? <CircleCheck className="size-9" aria-hidden /> : <XCircle className="size-9" aria-hidden />}
-          </span>
-          <p className="text-xl font-bold">{phase === 'done' ? 'Versement enregistré' : 'Versement non enregistré'}</p>
-          {phase === 'done' ? (
-            <>
-              <Money value={remitted} currency={operator.currency} className="text-3xl" />
-              <p className="text-sm text-muted-foreground">Reçu imprimé. Remettez les fonds au caissier.</p>
-            </>
-          ) : (
-            <p className="text-sm text-muted-foreground">Le serveur n’a pas répondu. Gardez les fonds et réessayez.</p>
-          )}
-        </div>
-        <div className="shrink-0 border-t border-border p-3">
-          <PosButton className="w-full" onClick={() => setPhase(phase === 'failed' ? 'sending' : 'count')}>
-            {phase === 'failed' ? (
-              <>
-                <RotateCcw className="size-5" aria-hidden /> Réessayer
-              </>
-            ) : (
-              'Terminé'
-            )}
-          </PosButton>
-        </div>
-      </>
-    )
-
-  return (
-    <>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-2">
-        <p className="pb-1 text-xs font-semibold text-muted-foreground">Comptez billets et pièces</p>
-        <ul className="flex flex-col">
-          {DENOMINATIONS.map((d) => (
-            <li key={d} className="flex items-center gap-2 border-b border-border py-1.5">
-              <span className="w-16 font-mono text-sm font-bold tabular">{formatAmount(d)}</span>
-              <button
-                type="button"
-                aria-label={`Retirer un ${d}`}
-                onClick={() => step(d, -1)}
-                className="flex size-11 items-center justify-center rounded-lg border border-border bg-card active:bg-secondary"
-              >
-                <Minus className="size-5" aria-hidden />
-              </button>
-              <span className="w-8 text-center font-mono text-lg font-bold tabular">{counts[d] ?? 0}</span>
-              <button
-                type="button"
-                aria-label={`Ajouter un ${d}`}
-                onClick={() => step(d, 1)}
-                className="flex size-11 items-center justify-center rounded-lg border border-border bg-card active:bg-secondary"
-              >
-                <Plus className="size-5" aria-hidden />
-              </button>
-              <span className="ml-auto font-mono text-sm tabular text-muted-foreground">{formatAmount(d * (counts[d] ?? 0))}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="flex shrink-0 flex-col gap-1.5 border-t border-border bg-card p-3">
-        <div className="flex justify-between text-sm">
-          <span>Attendu</span>
-          <Money value={due} />
-        </div>
-        <div className="flex items-end justify-between">
-          <span className="text-sm font-semibold">Déclaré</span>
-          <Money value={declared} currency={operator.currency} className="text-2xl leading-none" />
-        </div>
-        {declared > 0 && gap !== 0 && (
-          <p className={cn('text-xs font-semibold', gap < 0 ? 'text-destructive' : 'text-foreground')}>
-            {gap < 0 ? `Manquant ${formatAmount(-gap)} — sera noté comme écart` : `Excédent ${formatAmount(gap)}`}
-          </p>
-        )}
-        <PosButton className="mt-1 w-full" disabled={declared === 0} onClick={() => setPhase('sending')}>
-          Verser {formatAmount(declared)} {operator.currency}
         </PosButton>
       </div>
     </>
