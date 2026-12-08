@@ -26,7 +26,7 @@ const frDate = (iso: string) => {
   return new Date(y, m - 1, d).toLocaleDateString('fr-FR')
 }
 
-function MenuList({ items }: { items: { label: string; onClick: () => void; soon?: boolean }[] }) {
+export function MenuList({ items }: { items: { label: string; onClick: () => void; soon?: boolean }[] }) {
   return (
     <ul className="flex flex-col gap-2">
       {items.map((item) => (
@@ -181,7 +181,6 @@ export function SoldeScreen({
                 type="tel"
                 inputMode="numeric"
                 pattern="[0-9]*"
-                maxLength={2}
                 value={raceNumber}
                 disabled={busy}
                 onChange={(e) => {
