@@ -5,20 +5,20 @@ import {
   Clover,
   Dices,
   Landmark,
-  Rabbit,
   Settings,
   Smartphone,
   TicketCheck,
   Volleyball,
   type LucideIcon,
 } from 'lucide-react'
+import { IconHorse, type Icon } from '@tabler/icons-react'
 import { AGENT, RACES, type RaceSales } from '@/lib/mock-data'
 import { productLabel, type OperatorConfig, type ProductCode } from '@/lib/operators'
 import { cn } from '@/lib/utils'
 import { Money } from './primitives'
 
-const ICONS: Record<ProductCode, LucideIcon> = {
-  HORSE: Rabbit,
+const ICONS: Record<ProductCode, LucideIcon | Icon> = {
+  HORSE: IconHorse,
   LOTO: Dices,
   LUCKY: Clover,
   SPORTCASH: Volleyball,
