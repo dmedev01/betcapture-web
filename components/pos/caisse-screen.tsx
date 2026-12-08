@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronRight, CircleCheck, Loader2, Minus, Plus, Printer, RotateCcw, XCircle } from 'lucide-react'
+import { ChevronRight, CircleCheck, Info, Loader2, Minus, Plus, Printer, RotateCcw, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatAmount, formatTicketNumber, formatTime } from '@/lib/format'
 import { RACES, type DaySummary, type RaceSales } from '@/lib/mock-data'
@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import { PayoutScreen } from './payout-screen'
 import { AppBar, Money, PosButton } from './primitives'
 import { AGENT_PIN, DevicePinDialog } from './settings/access-dialogs'
-import { SoldeScreen } from './solde-screen'
+import { MenuList, SoldeScreen } from './solde-screen'
 
 export type CaisseView = 'menu' | 'solde' | 'ticket' | 'annuler' | 'hippique' | 'versement'
 const DENOMINATIONS = [10000, 5000, 2000, 1000, 500, 250, 100]
@@ -64,7 +64,9 @@ export function CaisseScreen({
     )
 
   if (view === 'ticket')
-    return <PayoutScreen operator={operator} scenario={scenario} prefill={payoutPrefill} onPaid={onPaid} onBack={toMenu} />
+    return (
+      <TicketGagnant operator={operator} scenario={scenario} prefill={payoutPrefill} onPaid={onPaid} onBack={toMenu} />
+    )
 
   if (view === 'menu') {
     const items: { id: Exclude<CaisseView, 'menu'> | 'loto'; label: string; soon?: boolean }[] = [
@@ -115,6 +117,54 @@ export function CaisseScreen({
       {view === 'versement' && <Versement operator={operator} due={dueToRemit} scenario={scenario} onRemit={onRemit} />}
       {view === 'annuler' && <Tickets operator={operator} tickets={tickets} onCancel={onCancelTicket} />}
       {view === 'hippique' && <HippiqueReport operator={operator} raceSales={raceSales} />}
+    </div>
+  )
+}
+
+function TicketGagnant({
+  operator,
+  scenario,
+  prefill,
+  onPaid,
+  onBack,
+}: {
+  operator: OperatorConfig
+  scenario: Scenario
+  prefill?: string
+  onPaid: (amount: number) => void
+  onBack: () => void
+}) {
+  const [product, setProduct] = useState<'PMU' | null>(prefill ? 'PMU' : null)
+  const [notice, setNotice] = useState<string | null>(null)
+
+  if (product === 'PMU')
+    return (
+      <PayoutScreen operator={operator} scenario={scenario} prefill={prefill} onPaid={onPaid} onBack={() => setProduct(null)} />
+    )
+
+  const items = [
+    ...(operator.products.includes('HORSE') ? [{ label: 'PMU', onClick: () => setProduct('PMU' as const) }] : []),
+    ...(operator.products.includes('LUCKY')
+      ? [{ label: 'MILLIONNAIRE', soon: true, onClick: () => setNotice('Le paiement MILLIONNAIRE n’est pas encore disponible.') }]
+      : []),
+  ]
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <AppBar title="Ticket gagnant" subtitle="Choisissez un produit" onBack={onBack} />
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+        <MenuList items={items} />
+        {notice && (
+          <p role="status" className="flex items-start gap-2 rounded-lg bg-secondary px-3 py-2 text-sm">
+            <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> {notice}
+          </p>
+        )}
+      </div>
+      <div className="shrink-0 border-t border-border p-3">
+        <PosButton variant="outline" className="w-full" onClick={onBack}>
+          Précédent
+        </PosButton>
+      </div>
     </div>
   )
 }
