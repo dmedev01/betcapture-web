@@ -2,11 +2,12 @@
 
 import { ChevronRight, CircleCheck, Info, Loader2, Minus, Plus, Printer, RotateCcw, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { formatAmount, formatTicketNumber, formatTime } from '@/lib/format'
+import { formatAmount } from '@/lib/format'
 import { RACES, type DaySummary, type RaceSales } from '@/lib/mock-data'
 import type { OperatorConfig } from '@/lib/operators'
 import type { Scenario, SoldTicket } from '@/lib/terminal-types'
 import { cn } from '@/lib/utils'
+import { AnnulerTicketScreen } from './annuler-ticket-screen'
 import { PayoutScreen } from './payout-screen'
 import { AppBar, Money, PosButton } from './primitives'
 import { AGENT_PIN, DevicePinDialog } from './settings/access-dialogs'
@@ -110,12 +111,16 @@ export function CaisseScreen({
 
   if (view === 'solde') return <SoldeScreen operator={operator} raceSales={raceSales} scenario={scenario} onBack={toMenu} />
 
-  const titles = { annuler: 'Annuler ticket', hippique: 'Rapports hippique', versement: 'Versement' } as const
+  if (view === 'annuler')
+    return (
+      <AnnulerTicketScreen operator={operator} tickets={tickets} scenario={scenario} onCancel={onCancelTicket} onBack={toMenu} />
+    )
+
+  const titles = { hippique: 'Rapports hippique', versement: 'Versement' } as const
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <AppBar title={titles[view]} subtitle="Caisse" onBack={toMenu} />
       {view === 'versement' && <Versement operator={operator} due={dueToRemit} scenario={scenario} onRemit={onRemit} />}
-      {view === 'annuler' && <Tickets operator={operator} tickets={tickets} onCancel={onCancelTicket} />}
       {view === 'hippique' && <HippiqueReport operator={operator} raceSales={raceSales} />}
     </div>
   )
@@ -361,67 +366,5 @@ function Versement({
         </PosButton>
       </div>
     </>
-  )
-}
-
-function Tickets({ operator, tickets, onCancel }: { operator: OperatorConfig; tickets: SoldTicket[]; onCancel: (n: string) => void }) {
-  const [confirming, setConfirming] = useState<string | null>(null)
-  const [reprinted, setReprinted] = useState<string | null>(null)
-  const windowMs = operator.limits.cancelWindowMinutes * 60000
-
-  if (tickets.length === 0)
-    return <p className="p-6 text-center text-sm text-muted-foreground">Aucun ticket vendu depuis l’ouverture de session.</p>
-
-  return (
-    <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      {tickets.map((t) => {
-        const cancellable = !t.cancelled && Date.now() - t.soldAt.getTime() < windowMs
-        return (
-          <li key={t.number} className="flex flex-col gap-2 border-b border-border bg-card px-3 py-2.5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="font-mono text-sm font-bold">{formatTicketNumber(t.number)}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {formatTime(t.soldAt)} · {t.lines.map((l) => l.gameLabel).join(', ')}
-                </p>
-              </div>
-              <Money value={t.total} className={cn('text-base', t.cancelled && 'line-through opacity-60')} />
-            </div>
-            {t.cancelled ? (
-              <p className="text-xs font-semibold text-destructive">Annulé · crédit restitué</p>
-            ) : confirming === t.number ? (
-              <div className="flex flex-col gap-2 rounded-lg bg-destructive/10 p-2">
-                <p className="text-xs font-semibold">Annuler ce ticket et rendre {formatAmount(t.total)} au client ?</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <PosButton size="md" variant="outline" onClick={() => setConfirming(null)}>
-                    Non
-                  </PosButton>
-                  <PosButton
-                    size="md"
-                    variant="danger"
-                    onClick={() => {
-                      onCancel(t.number)
-                      setConfirming(null)
-                    }}
-                  >
-                    Oui, annuler
-                  </PosButton>
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <PosButton size="md" variant="outline" onClick={() => setReprinted(t.number)}>
-                  <Printer className="size-4" aria-hidden />
-                  {reprinted === t.number ? 'Réimprimé' : 'Réimprimer'}
-                </PosButton>
-                <PosButton size="md" variant="outline" disabled={!cancellable} onClick={() => setConfirming(t.number)}>
-                  {cancellable ? 'Annuler' : `Délai ${operator.limits.cancelWindowMinutes} min dépassé`}
-                </PosButton>
-              </div>
-            )}
-          </li>
-        )
-      })}
-    </ul>
   )
 }
